@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kiryl Tarasenka — fly through my apps</title>
+  <meta name="description" content="Scroll to fly through the apps Kiryl Tarasenka built and led: Pulsebit, Mustread, CleverMe and BatBus." />
+  <link rel="canonical" href="https://kitarasenka.github.io/cv/world/" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Фон — цвет фона сгенерированных сцен (#080b10), чтобы постеры не «висели» в рамке. */
+    :root, .sw-root {
+      --sw-bg: #080b10;
+      --sw-ink: #eef1f6;
+      --sw-ink-soft: #9aa3b2;
+      --sw-accent: #b6f36a;
+      --sw-font-display: 'Unbounded', system-ui, sans-serif;
+      --sw-font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    body { margin: 0; background: #080b10; color: #eef1f6; }
+    /* Движок по умолчанию светлый (белые плашки, #fff на акценте) — перекрашиваем под тёмную тему.
+       Его стили лежат в @layer sw, поэтому эти правила выигрывают без !important. */
+    .sw-nav, .sw-route__label {
+      background: color-mix(in srgb, #12151d 72%, transparent);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .sw-nav__item.is-active, .sw-topcta, .sw-btn--primary { color: #0b0d12; background: var(--sw-accent); }
+    .sw-topcta { background: #b6f36a; }
+    .sw-btn--ghost { color: #eef1f6; border-color: rgba(255, 255, 255, 0.28); }
+    .lang-switch {
+      position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+      display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+      font: 600 12px/1 'Manrope', system-ui, sans-serif;
+    }
+    .lang-switch a { padding: 6px 10px; border-radius: 999px; color: #9aa3b2; text-decoration: none; }
+    .lang-switch a[aria-current="true"] { background: #b6f36a; color: #0b0d12; }
+    /* На телефоне низ экрана занят текстом сцены: подсказку прячем, переключатель языка — наверх под шапку. */
+    @media (max-width: 860px) {
+      .sw-hint { display: none; }
+      .lang-switch { top: calc(72px + env(safe-area-inset-top)); bottom: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div id="top"></div>
+  <div id="world"></div>
+  <nav class="lang-switch" aria-label="Language">
+    <a href="?lang=en" data-lang="en">EN</a>
+    <a href="?lang=ru" data-lang="ru">RU</a>
+  </nav>
+
+  <script src="scrub-engine.js"></script>
+  <script>
+    // Язык — как на главной: ?lang, потом сохранённый выбор (тот же ключ localStorage), иначе en.
+    const LANGS = ['en', 'ru'];
+    function detectLang() {
+      const fromUrl = new URLSearchParams(location.search).get('lang');
+      if (LANGS.includes(fromUrl)) return fromUrl;
+      try {
+        const saved = localStorage.getItem('lang');
+        if (LANGS.includes(saved)) return saved;
+      } catch {}
+      return 'en';
+    }
+    const lang = detectLang();
+    try { localStorage.setItem('lang', lang); } catch {}
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang-switch a').forEach((a) => {
+      a.setAttribute('aria-current', String(a.dataset.lang === lang));
+    });
+
+    const LIME = '#b6f36a', TEAL = '#5ee6d0', VIOLET = '#8b7bff';
+    const CV_URL = lang === 'en' ? '../' : '../?lang=ru';
+    const TG_URL = 'https://t.me/marstut';
+
+    const COPY = {
+      en: {
+        hint: 'scroll to fly in',
+        contact: 'Contact',
+        studio: { label: 'Hi', eyebrow: 'Senior React Native Engineer', title: 'Hi, I’m Kiryl.',
+          body: '9+ years building iOS and Android apps in React Native. Let me fly you through the ones I led.',
+          tags: ['9+ years', '15 store apps', 'Team lead'] },
+        pulsebit: { label: 'Pulsebit', eyebrow: 'Health-tech · AI', title: 'Pulsebit',
+          body: 'Led a team of three and built the heart-rate and ML mood modules in Kotlin and Swift.',
+          tags: ['1M+ installs', '4.5★ · 22K ratings'] },
+        mustread: { label: 'Mustread', eyebrow: 'Chat stories', title: 'Mustread',
+          body: 'My first team lead role: architecture, analytics and in-app purchases, shipped to both stores.',
+          tags: ['4.5★ · 41K ratings', 'In-app purchases'] },
+        cleverme: { label: 'CleverMe', eyebrow: 'Ed-tech · games', title: 'CleverMe',
+          body: 'Designed the MobX architecture and connected React Native with Unity so the mini-games run inside the app.',
+          tags: ['4.4★ App Store', 'React Native + Unity'] },
+        batbus: { label: 'BatBus', eyebrow: 'Telegram Mini App', title: 'BatBus',
+          body: 'A live map of Batumi buses: real-time routes, a trip planner and a stop alarm. Paid subscription.',
+          tags: ['17K+ users', '7.5K monthly', '9 languages'] },
+        lab: { label: 'Lab', eyebrow: 'And on weekends', title: 'Let’s build yours.',
+          body: 'Twig, a desktop Git client; Ghost Garden, a co-op tower defense; and a dozen Telegram bots.',
+          tags: [], primary: 'Message me on Telegram', secondary: 'Full CV' },
+      },
+      ru: {
+        hint: 'листайте, чтобы влететь',
+        contact: 'Связаться',
+        studio: { label: 'Привет', eyebrow: 'Senior React Native Engineer', title: 'Привет, я Кирилл.',
+          body: '9+ лет делаю iOS- и Android-приложения на React Native. Пролетим по тем, где я был тимлидом.',
+          tags: ['9+ лет', '15 приложений в сторах', 'Тимлид'] },
+        pulsebit: { label: 'Pulsebit', eyebrow: 'Health-tech · AI', title: 'Pulsebit',
+          body: 'Руководил командой из трёх человек, писал нативные модули пульса и ML-анализа настроения на Kotlin и Swift.',
+          tags: ['1M+ установок', '4.5★ · 22K оценок'] },
+        mustread: { label: 'Mustread', eyebrow: 'Истории в чате', title: 'Mustread',
+          body: 'Первая роль тимлида: архитектура, аналитика и встроенные покупки, релизы в оба стора.',
+          tags: ['4.5★ · 41K оценок', 'Встроенные покупки'] },
+        cleverme: { label: 'CleverMe', eyebrow: 'Ed-tech · игры', title: 'CleverMe',
+          body: 'Заложил архитектуру на MobX и связал React Native с Unity, чтобы мини-игры работали внутри приложения.',
+          tags: ['4.4★ App Store', 'React Native + Unity'] },
+        batbus: { label: 'BatBus', eyebrow: 'Telegram Mini App', title: 'BatBus',
+          body: 'Живая карта автобусов Батуми: маршруты в реальном времени, планировщик и будильник на остановку. Платная подписка.',
+          tags: ['17K+ пользователей', '7.5K в месяц', '9 языков'] },
+        lab: { label: 'Лаборатория', eyebrow: 'А по выходным', title: 'Сделаем ваше.',
+          body: 'Twig — десктопный Git-клиент, Сад-призрак — кооперативная tower defense и десяток Telegram-ботов.',
+          tags: [], primary: 'Написать в Telegram', secondary: 'Полное CV' },
+      },
+    }[lang];
+
+    // Клипы, которых ещё нет, просто не подключаем — движок показывает вместо них кадр сцены.
+    const SCENES = [
+      { id: 'studio', accent: LIME, clip: 'assets/vid/studio.mp4', scroll: 1.5, linger: 0.35 },
+      { id: 'pulsebit', accent: TEAL, scroll: 1.5, linger: 0.4 },
+      { id: 'mustread', accent: VIOLET, scroll: 1.4, linger: 0.4 },
+      { id: 'cleverme', accent: TEAL, scroll: 1.4, linger: 0.4 },
+      { id: 'batbus', accent: LIME, scroll: 1.5, linger: 0.4 },
+      { id: 'lab', accent: VIOLET, scroll: 1.6, linger: 0.45 },
+    ];
+
+    mountScrollWorld(document.getElementById('world'), {
+      brand: { name: 'Kiryl Tarasenka', href: CV_URL },
+      cta: { label: COPY.contact, href: TG_URL },
+      hint: COPY.hint,
+      diveScroll: 1.3,
+      connScroll: 0.9,
+      sections: SCENES.map((s) => {
+        const c = COPY[s.id];
+        return {
+          id: s.id, label: c.label, accent: s.accent,
+          still: `assets/${s.id}.webp`, clip: s.clip,
+          scroll: s.scroll, linger: s.linger,
+          eyebrow: c.eyebrow, title: c.title, body: c.body, tags: c.tags,
+          cta: c.primary ? { primary: { label: c.primary, href: TG_URL }, secondary: { label: c.secondary, href: CV_URL } } : undefined,
+        };
+      }),
+      // Длина = сцен − 1. null — шов без перелёта (просто наплыв), пока коннектор не отрендерен.
+      connectors: [null, null, null, null, null],
+    });
+  </script>
+</body>
+</html>

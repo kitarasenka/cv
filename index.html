@@ -7,7 +7,8 @@
   <meta name="description" content="Kiryl Tarasenka — Senior React Native Engineer, 9+ years. Team lead on Pulsebit (1M+ installs), Mustread and CleverMe; 15 commercial iOS and Android apps.">
   <meta name="author" content="Kiryl Tarasenka">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0b0d12">
+  <meta name="theme-color" content="#f4f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181e2b" media="(prefers-color-scheme: dark)">
   <!-- canonical ставит app.js под текущий язык: /cv/ для en, /cv/?lang=ru для ru -->
   <link rel="alternate" hreflang="en" href="https://kitarasenka.github.io/cv/">
   <link rel="alternate" hreflang="ru" href="https://kitarasenka.github.io/cv/?lang=ru">
@@ -24,7 +25,7 @@
   <meta property="og:image" content="https://kitarasenka.github.io/cv/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Kiryl Tarasenka — Senior React Native Engineer: 9+ years, 15 commercial apps, 4 as team lead, 1M+ installs">
+  <meta property="og:image:alt" content="Kiryl Tarasenka — Senior React Native Engineer with 9+ years in development, 15 commercial projects and 4 as team lead">
   <meta property="profile:first_name" content="Kiryl">
   <meta property="profile:last_name" content="Tarasenka">
   <meta name="twitter:card" content="summary_large_image">
@@ -66,111 +67,91 @@
     }
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="progress" id="progress" aria-hidden="true"></div>
-  <div class="bg" aria-hidden="true">
-    <span class="bg__blob bg__blob--a"></span>
-    <span class="bg__blob bg__blob--b"></span>
-    <span class="bg__grid"></span>
-  </div>
-
+<body id="top">
   <header class="topbar">
-    <a class="topbar__brand" href="#top">KT<span>.</span></a>
-    <nav class="topbar__nav">
-      <a href="#apps" data-i18n="nav.apps"></a>
-      <a href="#skills" data-i18n="nav.skills"></a>
-      <a href="#experience" data-i18n="nav.experience"></a>
-      <a href="#projects" data-i18n="nav.projects"></a>
-    </nav>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="ru">RU</button>
-      <span class="lang__pill" aria-hidden="true"></span>
+    <a class="topbar__brand" href="#top" aria-label="Kiryl Tarasenka" data-i18n-label="hero.name">KT</a>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="nav.language">
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
     </div>
-    <a class="btn btn--small btn--ghost topbar__cta" href="#contact" data-i18n="nav.contact"></a>
+    <nav class="topbar__nav" aria-label="Sections" data-i18n-label="nav.label">
+      <a href="#apps" data-i18n="nav.apps">Apps</a>
+      <a href="#skills" data-i18n="nav.skills">Skills</a>
+      <a href="#experience" data-i18n="nav.experience">Experience</a>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
   </header>
 
-  <main id="top">
-    <section class="hero">
+  <main>
+    <section class="hero" aria-labelledby="name">
       <div class="hero__text">
-        <div class="hero__id reveal">
-          <span class="hero__avatar">
-            <span>KT</span>
-            <img src="assets/photo.jpg" alt="Kiryl Tarasenka" onerror="this.remove()">
-          </span>
-          <p class="hero__hello" data-i18n="hero.hello">Hi, I'm Kiryl Tarasenka</p>
+        <div class="hero__heading">
+          <h1 class="hero__name" id="name" data-i18n="hero.name">Kiryl Tarasenka</h1>
+          <p class="hero__role" lang="en" data-i18n="hero.role">Senior React Native Engineer</p>
         </div>
-        <h1 class="hero__role reveal" data-i18n="hero.role">Senior React Native Engineer</h1>
-        <p class="hero__about reveal" data-i18n="hero.about">For 9+ years I have been building iOS and Android apps in React Native: health-tech, e‑commerce, banking and ed-tech. I have led app teams, moved native apps to React Native inside live products and shipped to the App Store and Google Play.</p>
-        <div class="hero__actions reveal">
-          <a class="btn btn--primary magnetic" id="cv-link" href="#" download>
+        <p class="hero__about" data-i18n="hero.about">I build iOS and Android apps across health tech, e-commerce, banking and education. I’ve led mobile teams, migrated live native apps to React Native and shipped to the App Store and Google Play.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" id="cv-link" href="cv/Kiryl_Tarasenka_CV_EN.pdf" download>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>
-            <span data-i18n="hero.cv"></span>
+            <span data-i18n="hero.cv">Download CV</span>
           </a>
-          <a class="btn btn--ghost magnetic" id="hero-write" href="#contact" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3 16-6-5-3 3v-5l9-8-11 6-4-2z" /></svg>
-            <span data-i18n="hero.write"></span>
+          <a class="btn btn--link" id="hero-write" href="#contact">
+            <span data-i18n="hero.write">Get in touch</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
           </a>
         </div>
       </div>
+      <figure class="hero__portrait">
+        <img src="assets/photo.jpg" width="720" height="720" alt="" fetchpriority="high">
+        <figcaption data-i18n="hero.location">Batumi, Georgia</figcaption>
+      </figure>
+      <ul class="stats" id="stats"></ul>
+    </section>
 
-      <aside class="proof reveal">
-        <ul class="stats" id="stats"></ul>
-        <p class="proof__title" data-i18n="hero.shipped"></p>
-        <ul class="showcase" id="showcase"></ul>
-      </aside>
+    <section class="releases" aria-labelledby="releases-title">
+      <h2 id="releases-title" data-i18n="hero.shipped">Selected releases</h2>
+      <ul class="showcase" id="showcase"></ul>
     </section>
 
     <section class="section" id="apps">
-      <p class="eyebrow reveal"><span>01</span> <span data-i18n="apps.eyebrow"></span></p>
-      <h2 class="section__title reveal" data-i18n="apps.title"></h2>
-      <p class="section__lead reveal" data-i18n="apps.lead"></p>
+      <h2 class="section__title" data-i18n="apps.title"></h2>
       <div class="apps" id="apps-list"></div>
-      <p class="note reveal" data-i18n="apps.note"></p>
+      <p class="note" data-i18n="apps.note"></p>
     </section>
 
     <section class="section" id="skills">
-      <p class="eyebrow reveal"><span>02</span> <span data-i18n="skills.eyebrow"></span></p>
-      <h2 class="section__title reveal" data-i18n="skills.title"></h2>
+      <h2 class="section__title" data-i18n="skills.title"></h2>
       <div class="skills" id="skills-list"></div>
-      <h3 class="subsection subsection--small reveal" data-i18n="skills.stack"></h3>
-      <ul class="stack reveal" id="stack"></ul>
+      <h3 class="subsection subsection--small" data-i18n="skills.stack"></h3>
+      <ul class="stack" id="stack"></ul>
     </section>
 
     <section class="section" id="experience">
-      <p class="eyebrow reveal"><span>03</span> <span data-i18n="exp.eyebrow"></span></p>
-      <h2 class="section__title reveal" data-i18n="exp.title"></h2>
-      <p class="section__lead reveal" data-i18n="exp.lead"></p>
+      <h2 class="section__title" data-i18n="exp.title"></h2>
+      <p class="section__lead" data-i18n="exp.lead"></p>
       <div class="exp" id="exp-list"></div>
     </section>
 
     <section class="section" id="projects">
-      <p class="eyebrow reveal"><span>04</span> <span data-i18n="projects.eyebrow"></span></p>
-      <h2 class="section__title reveal" data-i18n="projects.title"></h2>
-      <p class="section__lead reveal" data-i18n="projects.lead"></p>
-      <div class="pet-stats reveal" id="pet-stats"></div>
+      <h2 class="section__title" data-i18n="projects.title"></h2>
+      <p class="section__lead" data-i18n="projects.lead"></p>
+      <div class="pet-stats" id="pet-stats"></div>
       <div class="products" id="products-list"></div>
 
-      <h3 class="subsection reveal" data-i18n="bots.title"></h3>
-      <p class="section__lead reveal" data-i18n="bots.lead"></p>
+      <h3 class="subsection" data-i18n="bots.title"></h3>
       <div class="bots" id="bots-list"></div>
 
-      <h3 class="subsection reveal" data-i18n="infra.title"></h3>
+      <h3 class="subsection" data-i18n="infra.title"></h3>
       <div id="infra-list"></div>
     </section>
 
     <section class="section contact" id="contact">
-      <div class="contact__card reveal">
-        <p class="eyebrow"><span>05</span> <span data-i18n="contact.eyebrow"></span></p>
-        <h2 class="contact__title" data-i18n="contact.title"></h2>
-        <p class="contact__lead" data-i18n="contact.lead"></p>
-        <div class="contact__actions" id="contact-actions"></div>
-      </div>
+      <h2 class="section__title" data-i18n="contact.title"></h2>
+      <p class="section__lead" data-i18n="contact.lead"></p>
+      <div class="contact__actions" id="contact-actions"></div>
     </section>
   </main>
 

@@ -17,94 +17,86 @@ const CONTACTS = {
 
 const UI = {
   ru: {
+    'nav.label': 'Разделы',
+    'nav.language': 'Язык',
     'nav.apps': 'Приложения',
     'nav.skills': 'Навыки',
     'nav.experience': 'Опыт',
-    'nav.projects': 'Пет-проекты',
-    'nav.contact': 'Связаться',
-    'hero.hello': 'Привет, я Кирилл Тарасенко',
+    'nav.projects': 'Проекты',
+    'nav.contact': 'Контакты',
+    'hero.name': 'Кирилл Тарасенко',
     'hero.role': 'Senior React Native Engineer',
-    'hero.about': '9+ лет делаю iOS- и Android-приложения на React Native: health-tech, e‑commerce, банкинг, ed-tech. Был тимлидом, переводил нативные приложения на React Native внутри живых продуктов, выпускал в App Store и Google Play.',
+    'hero.about': 'Делаю приложения для iOS и Android в медицине, торговле, банкинге и образовании. Руководил мобильными командами, переводил работающие нативные приложения на React Native и выпускал их в App Store и Google Play.',
+    'hero.location': 'Батуми, Грузия',
     'hero.cv': 'Скачать CV',
     'hero.write': 'Написать',
-    'hero.shipped': 'Что я выпустил',
+    'hero.shipped': 'Избранные релизы',
     'stats.years': 'лет в разработке',
     'stats.commercial': 'коммерческих проектов',
     'stats.lead': 'в роли тимлида',
-    'apps.eyebrow': 'Приложения в сторах',
-    'apps.title': 'Приложения, которые я вёл как тимлид',
-    'apps.lead': 'Роль, команда, что сделал лично — и где скачать.',
+    'apps.title': 'Приложения в сторах',
     'apps.did': 'Что сделал',
     'apps.team': 'Команда',
     'apps.note': 'Рейтинги и установки — из App Store и Google Play на сентябрь 2026.',
-    'skills.eyebrow': 'Навыки',
-    'skills.title': 'Что умею — и где это делал',
+    'skills.title': 'Навыки',
     'skills.where': 'Где',
     'skills.stack': 'Стек',
-    'exp.eyebrow': 'Опыт',
-    'exp.title': 'Весь коммерческий опыт',
+    'exp.title': 'Коммерческий опыт',
     'exp.lead': 'Клиенты EPAM под NDA, поэтому вместо названий — отрасль. Подробности — в CV.',
     'exp.stores': 'В сторах',
-    'projects.eyebrow': 'Пет-проекты',
-    'projects.title': 'От идеи до продакшена — в одиночку',
-    'projects.lead': 'Это то, что я делаю в свободное время: сам придумываю, проектирую, пишу, деплою и поддерживаю. BatBus работает по платной подписке.',
+    'projects.title': 'Свои проекты',
+    'projects.lead': 'Сам проектирую, разрабатываю и поддерживаю эти проекты. BatBus работает по платной подписке.',
     'pets.projects': 'пет-проектов',
     'pets.users': 'пользователей BatBus',
     'pets.services': 'сервисов на своей PaaS',
     'bots.title': 'Telegram-боты',
-    'bots.lead': 'Маленькие инструменты, которые решают одну задачу и делают это хорошо.',
     'infra.title': 'Инфраструктура',
-    'contact.eyebrow': 'Контакты',
-    'contact.title': 'Давайте сделаем что‑то классное вместе',
-    'contact.lead': 'Быстрее всего — в Telegram. Резюме со всеми деталями — по кнопке.',
-    'contact.copy': 'Скопировать',
+    'contact.title': 'Контакты',
+    'contact.lead': 'Быстрее всего отвечаю в Telegram.',
+    'contact.copy': 'Скопировать email',
     'contact.copied': 'Email скопирован',
     'footer.text': 'Кирилл Тарасенко · Батуми',
     'meta.title': 'Кирилл Тарасенко — Senior React Native Engineer',
     'meta.description': 'Кирилл Тарасенко — Senior React Native Engineer, 9+ лет. Тимлид Pulsebit (1M+ установок), Mustread и CleverMe; 15 коммерческих iOS- и Android-приложений.',
   },
   en: {
+    'nav.label': 'Sections',
+    'nav.language': 'Language',
     'nav.apps': 'Apps',
     'nav.skills': 'Skills',
     'nav.experience': 'Experience',
-    'nav.projects': 'Pet projects',
+    'nav.projects': 'Projects',
     'nav.contact': 'Contact',
-    'hero.hello': "Hi, I'm Kiryl Tarasenka",
+    'hero.name': 'Kiryl Tarasenka',
     'hero.role': 'Senior React Native Engineer',
-    'hero.about': 'For 9+ years I have been building iOS and Android apps in React Native: health-tech, e‑commerce, banking and ed-tech. I have led app teams, moved native apps to React Native inside live products and shipped to the App Store and Google Play.',
+    'hero.about': 'I build iOS and Android apps across health tech, e-commerce, banking and education. I’ve led mobile teams, migrated live native apps to React Native and shipped to the App Store and Google Play.',
+    'hero.location': 'Batumi, Georgia',
     'hero.cv': 'Download CV',
     'hero.write': 'Get in touch',
-    'hero.shipped': 'What I have shipped',
+    'hero.shipped': 'Selected releases',
     'stats.years': 'years in development',
     'stats.commercial': 'commercial projects',
     'stats.lead': 'as team lead',
-    'apps.eyebrow': 'Apps in the stores',
-    'apps.title': 'Apps I led as team lead',
-    'apps.lead': 'The role, the team, what I did myself, and where to get the app.',
+    'apps.title': 'Apps in the stores',
     'apps.did': 'What I did',
     'apps.team': 'Team',
     'apps.note': 'Ratings and installs from the App Store and Google Play, September 2026.',
-    'skills.eyebrow': 'Skills',
-    'skills.title': 'What I do, and where I have done it',
+    'skills.title': 'Skills',
     'skills.where': 'Where',
     'skills.stack': 'Stack',
-    'exp.eyebrow': 'Experience',
-    'exp.title': 'Every commercial project',
+    'exp.title': 'Commercial experience',
     'exp.lead': 'EPAM clients are under NDA, so they are listed by industry. The CV has the details.',
     'exp.stores': 'In the stores',
-    'projects.eyebrow': 'Pet projects',
-    'projects.title': 'From idea to production, solo',
-    'projects.lead': 'This is what I build in my spare time: I come up with it, design it, write it, deploy it and keep it running. BatBus runs on a paid subscription.',
-    'pets.projects': 'pet projects',
+    'projects.title': 'Personal projects',
+    'projects.lead': 'I design, build and maintain these projects on my own. BatBus runs on a paid subscription.',
+    'pets.projects': 'personal projects',
     'pets.users': 'BatBus users',
     'pets.services': 'services on my own PaaS',
     'bots.title': 'Telegram bots',
-    'bots.lead': 'Small tools that do one job and do it well.',
     'infra.title': 'Infrastructure',
-    'contact.eyebrow': 'Contact',
-    'contact.title': "Let's build something great together",
-    'contact.lead': 'Telegram is the fastest way to reach me. The CV has all the details.',
-    'contact.copy': 'Copy',
+    'contact.title': 'Contact',
+    'contact.lead': 'Telegram is the fastest way to reach me.',
+    'contact.copy': 'Copy email address',
     'contact.copied': 'Email copied',
     'footer.text': 'Kiryl Tarasenka · Batumi',
     'meta.title': 'Kiryl Tarasenka — Senior React Native Engineer',
@@ -217,7 +209,6 @@ const APPS = [
 // Навыки с доказательствами: where — id проектов из EXPERIENCE или PRODUCTS.
 const SKILLS = [
   {
-    icon: '👥',
     title: { ru: 'Лидерство', en: 'Team leadership' },
     text: {
       ru: 'Тимлид на четырёх приложениях: архитектура, планирование спринтов, код-ревью, собеседования, менторинг джунов. Замещал лида в большой ретейл-программе.',
@@ -226,7 +217,6 @@ const SKILLS = [
     where: ['pulsebit', 'mustread', 'cleverme', 'faces', 'retail'],
   },
   {
-    icon: '🧭',
     title: { ru: 'Архитектура и миграции', en: 'Architecture and migrations' },
     text: {
       ru: 'Переводил нативные приложения на React Native внутри живых продуктов (brownfield), работал с дизайн-системой и white label, переписывал legacy, строил модульную архитектуру.',
@@ -235,7 +225,6 @@ const SKILLS = [
     where: ['retail', 'fashion', 'sqvr', 'dbo-managers'],
   },
   {
-    icon: '🧩',
     title: { ru: 'Нативный iOS и Android', en: 'Native iOS and Android' },
     text: {
       ru: 'Нативные модули и виджеты на Swift, Objective-C и Kotlin, подключённые к React Native.',
@@ -244,7 +233,6 @@ const SKILLS = [
     where: ['pulsebit', 'widgetio', 'habio'],
   },
   {
-    icon: '🎮',
     title: { ru: 'React Native + Unity', en: 'React Native + Unity' },
     text: {
       ru: 'Встраивал Unity-игры в React Native-приложения, делал мост между ними, сам написал игру на Unity.',
@@ -253,7 +241,6 @@ const SKILLS = [
     where: ['cleverme', 'mindmelt'],
   },
   {
-    icon: '🧠',
     title: { ru: 'ML в мобильных приложениях', en: 'ML in mobile apps' },
     text: {
       ru: 'Определение настроения и стресса по записям и пульсу пользователя, перенос лица с фото на видео через Firebase ML.',
@@ -262,7 +249,6 @@ const SKILLS = [
     where: ['pulsebit', 'faces'],
   },
   {
-    icon: '💳',
     title: { ru: 'Платежи, подписки, аналитика', en: 'Payments, subscriptions, analytics' },
     text: {
       ru: 'Платёжные шлюзы, встроенные покупки и подписки, аналитика (Firebase, Branch, AppsFlyer, UXCam), релизы в оба стора.',
@@ -271,7 +257,6 @@ const SKILLS = [
     where: ['hospitality', 'mustread', 'habio', 'synctuition', 'batbus'],
   },
   {
-    icon: '♿',
     title: { ru: 'Доступность и UI', en: 'Accessibility and UI' },
     text: {
       ru: 'Скринридеры, клавиатура, динамический шрифт, тёмная и светлая темы. Библиотеки компонентов и плавные анимации на Reanimated и Lottie.',
@@ -280,7 +265,6 @@ const SKILLS = [
     where: ['fashion', 'habio', 'pulsebit'],
   },
   {
-    icon: '🤖',
     title: { ru: 'AI-native разработка', en: 'AI-native development' },
     text: {
       ru: 'Claude Code и GitHub Copilot — в ежедневной работе. С ними же в одиночку делаю свои продукты: от Telegram Mini App до десктопного Git-клиента.',
@@ -521,7 +505,6 @@ const PRODUCTS = [
   {
     id: 'batbus',
     showcase: true,
-    emoji: '🚌',
     name: 'BatBus',
     image: 'assets/img/batbus.jpg',
     imagePosition: 'center',
@@ -548,7 +531,6 @@ const PRODUCTS = [
   },
   {
     id: 'twig',
-    emoji: '🌱',
     name: 'Twig',
     image: 'assets/img/twig.webp',
     icon: 'assets/img/twig-icon.png',
@@ -564,7 +546,6 @@ const PRODUCTS = [
   },
   {
     id: 'garden',
-    emoji: '🌳',
     name: { ru: 'Сад-призрак', en: 'Ghost Garden' },
     image: 'assets/img/garden.jpg',
     tags: ['Tower defense', 'Browser', 'Co-op'],
@@ -582,7 +563,6 @@ const PRODUCTS = [
 
 const BOTS = [
   {
-    emoji: '🎭',
     name: 'Mafia Club',
     handles: ['xcity_mafia_bot', 'clan_mafia_bot'],
     text: {
@@ -591,7 +571,6 @@ const BOTS = [
     },
   },
   {
-    emoji: '✈️',
     name: 'TripPay',
     handles: ['trip_pay_me_bot'],
     text: {
@@ -600,7 +579,6 @@ const BOTS = [
     },
   },
   {
-    emoji: '📣',
     name: 'All Notificator',
     handles: ['ftn_notificator_bot'],
     text: {
@@ -609,7 +587,6 @@ const BOTS = [
     },
   },
   {
-    emoji: '🛡',
     name: 'Captcha',
     handles: ['laba_captcha_bot'],
     text: {
@@ -618,7 +595,6 @@ const BOTS = [
     },
   },
   {
-    emoji: '🔎',
     name: 'Searcher',
     handles: ['laboratorybar_batumi_bot'],
     text: {
@@ -627,7 +603,6 @@ const BOTS = [
     },
   },
   {
-    emoji: '🌐',
     name: 'Translator',
     handles: ['wh_translator_bot'],
     text: {
@@ -636,7 +611,6 @@ const BOTS = [
     },
   },
   {
-    emoji: '🔗',
     name: 'tg-dis-connector',
     handles: ['dis_tg_connector_bot'],
     text: {
@@ -645,7 +619,6 @@ const BOTS = [
     },
   },
   {
-    emoji: '📨',
     name: 'tg_poster',
     handles: ['bar_poster_bot'],
     text: {
@@ -654,7 +627,6 @@ const BOTS = [
     },
   },
   {
-    emoji: '🎧',
     name: 'Tuna',
     handles: ['tuna_player_bot'],
     text: {
@@ -666,7 +638,6 @@ const BOTS = [
 
 const INFRA = [
   {
-    emoji: '⚙️',
     name: 'Nodex',
     tags: ['PM2', 'Metrics', 'Logs', 'Git-push deploy'],
     stats: [
@@ -686,8 +657,6 @@ const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 const pick = (value, lang) => (typeof value === 'object' ? value[lang] : value);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(pointer: fine)').matches;
 
 const ICONS = {
   arrow: '<path d="M7 17 17 7M8 7h9v9" />',
@@ -719,11 +688,11 @@ const formatNum = (n, lang, d = decimalsOf(n)) =>
   Number(n).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const months = (n, lang) => (lang === 'ru' ? `${n} мес.` : `${n} mo`);
 
-// Значение метрики: число со счётчиком + суффикс.
+// Значение метрики: локализованное число и суффикс.
 function metricValue(m, lang) {
   const n = statValue(m.value);
   const suffix = typeof m.suffix === 'object' ? m.suffix[lang] : (m.suffix || '');
-  return `<span data-count="${n}">${formatNum(n, lang)}</span>${esc(suffix)}`;
+  return esc(`${formatNum(n, lang)}${suffix}`);
 }
 
 function metricItems(list, lang) {
@@ -775,44 +744,45 @@ function renderShowcase(lang) {
 
 function renderApps(lang) {
   const t = UI[lang];
-  $('#apps-list').innerHTML = APPS.map((a, i) => {
+  $('#apps-list').innerHTML = APPS.map((a) => {
     const job = allJobs().find((p) => p.id === a.id);
     return `
-    <article class="app spot reveal" id="app-${a.id}" style="--i:${i}">
-      <div class="app__head">
-        <img class="app__icon" src="${a.icon}" alt="">
-        <div>
-          <h3>${esc(a.name)}</h3>
-          <p class="app__aka">${esc(a.aka[lang])}</p>
+    <article class="app" id="app-${a.id}">
+      <div>
+        <div class="app__head">
+          <img class="app__icon" src="${a.icon}" alt="" loading="lazy">
+          <div>
+            <h3>${esc(a.name)}</h3>
+            <p class="app__aka">${esc(a.aka[lang])}</p>
+          </div>
         </div>
+        <ul class="app__meta">
+          <li>${esc(job.role[lang])}</li>
+          <li>${months(job.months, lang)}</li>
+          <li>${esc(a.kind[lang])}</li>
+        </ul>
+        ${metrics(a.stats, lang, 'metrics')}
       </div>
-      <ul class="chips">
-        <li class="chip chip--accent">${esc(job.role[lang])}</li>
-        <li class="chip">${months(job.months, lang)}</li>
-        <li class="chip">${esc(a.kind[lang])}</li>
-      </ul>
-      ${metrics(a.stats, lang, 'metrics')}
-      <p class="app__label">${esc(t['apps.did'])}</p>
-      <ul class="did">${a.did[lang].map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
-      <ul class="tags">${a.tags.map((tag) => `<li>${esc(tag)}</li>`).join('')}</ul>
-      <div class="stores">${storeLinks(a.stores)}</div>
+      <div>
+        <p class="app__label">${esc(t['apps.did'])}</p>
+        <ul class="did">${a.did[lang].map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+        <ul class="tags" aria-label="${esc(t['skills.stack'])}">${a.tags.map((tag) => `<li>${esc(tag)}</li>`).join('')}</ul>
+        <div class="links stores">${storeLinks(a.stores)}</div>
+      </div>
     </article>`;
   }).join('');
 }
 
 function renderSkills(lang) {
   const t = UI[lang];
-  $('#skills-list').innerHTML = SKILLS.map((s, i) => `
-    <article class="skill spot reveal" style="--i:${i % 2}">
-      <span class="skill__icon">${s.icon}</span>
-      <div>
-        <h3>${esc(s.title[lang])}</h3>
-        <p>${esc(s.text[lang])}</p>
-        <p class="skill__where"><span>${esc(t['skills.where'])}:</span>
-          ${s.where.map((id) => projectRef(id, lang)).filter(Boolean)
-            .map((r) => `<a href="${r.href}">${esc(r.name)}</a>`).join('')}
-        </p>
-      </div>
+  $('#skills-list').innerHTML = SKILLS.map((s) => `
+    <article class="skill">
+      <h3>${esc(s.title[lang])}</h3>
+      <p>${esc(s.text[lang])}</p>
+      <p class="skill__where"><span>${esc(t['skills.where'])}:</span>
+        ${s.where.map((id) => projectRef(id, lang)).filter(Boolean)
+          .map((r) => `<a href="${r.href}">${esc(r.name)}</a>`).join('')}
+      </p>
     </article>`).join('');
   $('#stack').innerHTML = STACK.map((s) => `<li>${esc(s)}</li>`).join('');
 }
@@ -820,7 +790,7 @@ function renderSkills(lang) {
 function renderExperience(lang) {
   const t = UI[lang];
   $('#exp-list').innerHTML = EXPERIENCE.map((c) => `
-    <section class="exp__company reveal">
+    <section class="exp__company">
       <header class="exp__co">
         <h3>${esc(c.company)}</h3>
         <span>${esc(c.period)}</span>
@@ -832,14 +802,14 @@ function renderExperience(lang) {
           <li class="exp__item" id="exp-${p.id}">
             <div class="exp__top">
               <h4>${esc(pick(p.name, lang))}</h4>
-              <span class="chip${p.lead ? ' chip--accent' : ''}">${esc(p.role[lang])}</span>
+              <span class="exp__role">${esc(p.role[lang])}</span>
               <span class="exp__dur">${months(p.months, lang)}</span>
             </div>
             <p class="exp__what">${esc(p.what[lang])}</p>
             <p>${esc(p.did[lang])}</p>
             <div class="exp__foot">
               <ul class="tags">${p.tags.map((tag) => `<li>${esc(tag)}</li>`).join('')}</ul>
-              ${app ? `<a class="exp__app" href="#app-${app.id}">${esc(t['exp.stores'])} ↑</a>` : ''}
+              ${app ? `<a class="exp__app" href="#app-${app.id}">${esc(t['exp.stores'])}</a>` : ''}
             </div>
           </li>`;
         }).join('')}
@@ -853,13 +823,13 @@ function renderPetStats(lang) {
 
 function renderProducts(lang) {
   $('#products-list').innerHTML = PRODUCTS.map((p) => `
-    <article class="product spot reveal" id="prod-${p.id}">
+    <article class="product" id="prod-${p.id}">
       <div class="product__media"${p.imagePosition ? ` style="--pos:${p.imagePosition}"` : ''}>
-        <img src="${p.image}" alt="${esc(pick(p.name, lang))}" loading="lazy">
+        <img src="${p.image}" alt="" loading="lazy">
       </div>
       <div class="product__body">
         <h3 class="product__name">
-          ${p.icon ? `<img class="product__icon" src="${p.icon}" alt="">` : `<span class="product__emoji">${p.emoji}</span>`}
+          ${p.icon ? `<img class="product__icon" src="${p.icon}" alt="" loading="lazy">` : ''}
           ${esc(pick(p.name, lang))}
         </h3>
         <p>${esc(p.text[lang])}</p>
@@ -873,12 +843,9 @@ function renderProducts(lang) {
 }
 
 function renderBots(lang) {
-  $('#bots-list').innerHTML = BOTS.map((b, i) => `
-    <article class="bot spot reveal" style="--i:${i % 3}">
-      <div class="bot__head">
-        <span class="bot__emoji">${b.emoji}</span>
-        <h3>${esc(b.name)}</h3>
-      </div>
+  $('#bots-list').innerHTML = BOTS.map((b) => `
+    <article class="bot">
+      <h4>${esc(b.name)}</h4>
       <p>${esc(b.text[lang])}</p>
       <div class="links">
         ${b.handles.map((h) => `<a href="https://t.me/${h}" target="_blank" rel="noopener">@${h} ${icon('arrow')}</a>`).join('')}
@@ -888,14 +855,11 @@ function renderBots(lang) {
 
 function renderInfra(lang) {
   $('#infra-list').innerHTML = INFRA.map((n) => `
-    <article class="infra spot reveal">
-      <span class="infra__emoji">${n.emoji}</span>
-      <div>
-        <h3>${esc(n.name)}</h3>
-        <p>${esc(n.text[lang])}</p>
-        ${metrics(n.stats, lang, 'metrics')}
-        <ul class="tags">${n.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-      </div>
+    <article class="infra">
+      <h4>${esc(n.name)}</h4>
+      <p>${esc(n.text[lang])}</p>
+      ${metrics(n.stats, lang, 'metrics')}
+      <ul class="tags">${n.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
     </article>`).join('');
 }
 
@@ -903,21 +867,26 @@ function renderContacts(lang) {
   const t = UI[lang];
   const items = [];
   if (CONTACTS.telegram) {
-    items.push(`<a class="btn btn--primary magnetic" href="https://t.me/${CONTACTS.telegram}" target="_blank" rel="noopener">${icon('telegram')} Telegram</a>`);
+    items.push(`<a class="btn btn--primary" href="https://t.me/${CONTACTS.telegram}" target="_blank" rel="noopener">${icon('telegram')} Telegram</a>`);
   }
   if (CONTACTS.email) {
     items.push(`<span class="email">
-      <a class="btn btn--ghost magnetic" href="mailto:${CONTACTS.email}">${icon('mail')} ${esc(CONTACTS.email)}</a>
+      <a class="btn btn--link" href="mailto:${CONTACTS.email}">${icon('mail')} ${esc(CONTACTS.email)}</a>
       <button class="email__copy" type="button" data-copy="${esc(CONTACTS.email)}" aria-label="${esc(t['contact.copy'])}" title="${esc(t['contact.copy'])}">${icon('copy')}</button>
     </span>`);
   }
   if (CONTACTS.linkedin) {
-    items.push(`<a class="btn btn--ghost magnetic" href="${CONTACTS.linkedin}" target="_blank" rel="noopener">${icon('linkedin')} LinkedIn</a>`);
+    items.push(`<a class="btn btn--link" href="${CONTACTS.linkedin}" target="_blank" rel="noopener">${icon('linkedin')} LinkedIn</a>`);
   }
-  items.push(`<a class="btn btn--ghost magnetic" href="${CV[lang]}" download>${icon('download')} ${esc(t['hero.cv'])}</a>`);
+  items.push(`<a class="btn btn--link" href="${CV[lang]}" download>${icon('download')} ${esc(t['hero.cv'])}</a>`);
   $('#contact-actions').innerHTML = items.join('');
 
-  $('#hero-write').href = CONTACTS.telegram ? `https://t.me/${CONTACTS.telegram}` : '#contact';
+  if (CONTACTS.telegram) {
+    const heroWrite = $('#hero-write');
+    heroWrite.href = `https://t.me/${CONTACTS.telegram}`;
+    heroWrite.target = '_blank';
+    heroWrite.rel = 'noopener';
+  }
   $('#footer-links').innerHTML = [
     CONTACTS.telegram && `<a href="https://t.me/${CONTACTS.telegram}" target="_blank" rel="noopener" aria-label="Telegram">${icon('telegram')}</a>`,
     CONTACTS.email && `<a href="mailto:${CONTACTS.email}" aria-label="Email">${icon('mail')}</a>`,
@@ -960,8 +929,8 @@ function setLang(lang) {
   document.documentElement.lang = lang;
   setMeta(lang);
   $$('[data-i18n]').forEach((el) => { el.textContent = UI[lang][el.dataset.i18n]; });
+  $$('[data-i18n-label]').forEach((el) => el.setAttribute('aria-label', UI[lang][el.dataset.i18nLabel]));
   $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  $('.lang').dataset.active = lang;
   $('#cv-link').href = CV[lang];
 
   renderStats(lang);
@@ -974,83 +943,7 @@ function setLang(lang) {
   renderBots(lang);
   renderInfra(lang);
   renderContacts(lang);
-  observeReveals();
-  initMagnetic();
-
   try { localStorage.setItem('lang', lang); } catch {}
-}
-
-// Появление блоков при скролле + счётчики
-const io = 'IntersectionObserver' in window
-  ? new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('is-in');
-        e.target.querySelectorAll('[data-count]').forEach(countUp);
-        io.unobserve(e.target);
-      });
-    }, { threshold: 0.12 })
-  : null;
-
-function observeReveals() {
-  $$('.reveal:not(.is-in)').forEach((el) => {
-    if (io) io.observe(el); else el.classList.add('is-in');
-  });
-}
-
-function countUp(el) {
-  const target = Number(el.dataset.count);
-  if (reduceMotion || !target) return;
-  const d = decimalsOf(el.dataset.count);
-  const start = performance.now();
-  const dur = 1400;
-  const tick = (now) => {
-    const k = Math.min(1, (now - start) / dur);
-    const v = target * (1 - Math.pow(1 - k, 3));
-    el.textContent = formatNum(k < 1 ? v : target, currentLang, d);
-    if (k < 1) requestAnimationFrame(tick);
-  };
-  el.textContent = formatNum(0, currentLang, d);
-  requestAnimationFrame(tick);
-}
-
-// Подсветка карточек за курсором
-function initSpotlight() {
-  if (!finePointer) return;
-  document.addEventListener('pointermove', (e) => {
-    const card = e.target.closest('.spot');
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    card.style.setProperty('--my', `${e.clientY - r.top}px`);
-  });
-}
-
-// Кнопки слегка тянутся к курсору
-function initMagnetic() {
-  if (!finePointer || reduceMotion) return;
-  $$('.magnetic:not([data-mag])').forEach((el) => {
-    el.dataset.mag = '1';
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left - r.width / 2) * 0.25;
-      const y = (e.clientY - r.top - r.height / 2) * 0.35;
-      el.style.transform = `translate(${x}px, ${y}px)`;
-    });
-    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
-  });
-}
-
-// Полоса прогресса прокрутки
-function initProgress() {
-  const bar = $('#progress');
-  const update = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-  };
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
-  update();
 }
 
 // Копирование email
@@ -1081,7 +974,4 @@ $$('.lang button').forEach((b) => b.addEventListener('click', () => {
 }));
 
 setLang(detectLang());
-initSpotlight();
-initProgress();
 initCopy();
-requestAnimationFrame(() => document.body.classList.add('is-ready'));

@@ -1,3 +1,4 @@
 # исходники CV — наружу только готовые PDF
 *.docx
 .DS_Store
+.scroll-world/
