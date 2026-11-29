@@ -15,6 +15,7 @@ All paths are under `~/projects`:
 |---|---|
 | BatBus | `nodes-managers/modules/bat_bus` (images: `site/public/og.png`, `site/public/logo-192.png`) |
 | Twig | `twig` (screenshots `site/assets/shots/*.webp`, icon `build/icon.png`, site `site/`) |
+| Mom's Tool Toys | `moms-tool-toys` (landing `docs/` → this site's `tools/`: run `node scripts/sync-tools.mjs` after any change there; card icon `assets/img/momstools-icon.png` from `docs/img/launcher.png`) |
 | Сад-призрак / Ghost Garden | `garden` (cover `docs/telegram/miniapp-cover-640x360.png`, `GhostGarden_GDD.md`, `README.md`) |
 | Nodex | `nodes-managers` (`README.md`, `CLAUDE.md`) |
 | Mafia Club | `nodes-managers/modules/mafia_club` (and `maf/`, `mafhub/`) |

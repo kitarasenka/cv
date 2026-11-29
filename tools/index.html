@@ -1,0 +1,1785 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mom's Tool Toys</title>
+<meta name="description" data-i18n-content content="Двенадцать маленьких приложений для домашнего Mac: Wi-Fi, производительность, уборка, диски, приватность, батарея, буфер обмена, помощь, безопасность, раскладка, порядок на столе и время работы. Попробуйте каждое прямо на странице.">
+<link rel="canonical" href="https://kitarasenka.github.io/cv/tools/">
+<link rel="icon" href="img/launcher.png">
+<script>
+/* Язык страницы: ?lang= → сохранённый выбор → языки браузера → ru. Русский — исходный текст (ключи), для остальных
+   словарь docs/i18n/<язык>.js (I18N = {'русский текст': 'перевод' | {one, other, …}}) грузится до основного скрипта. */
+const LANGS = {en: 'English', ru: 'Русский'}; // l10n:skip
+const LANG = (() => {
+  const pick = l => l && Object.keys(LANGS).find(k => k.toLowerCase() === l.toLowerCase()) ||
+    l && Object.keys(LANGS).find(k => k.split('-')[0] === l.toLowerCase().split('-')[0]);
+  let q = null, saved = null;
+  try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const l = pick(q) || pick(saved) || 'en';
+  if (pick(q)) try { localStorage.setItem('lang', l); } catch (e) {}
+  return l;
+})();
+const LOCALE = {ru: 'ru-RU', en: 'en-US', 'zh-Hans': 'zh-CN', de: 'de-DE', fr: 'fr-FR', ar: 'ar-u-nu-latn'}[LANG];
+document.documentElement.lang = LANG;
+document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+var I18N = {};
+window.__missing = new Set();
+/** Перевод: T("Открываем {0}…", name). Ключ — русский текст; нет перевода — остаётся русский. */
+function T(key, ...args) {
+  let s = key;
+  if (LANG !== 'ru') { const v = I18N[key]; if (typeof v === 'string') s = v; else window.__missing.add(key); }
+  return args.length ? s.replace(/\{(\d+)\}/g, (m, i) => args[i] ?? m) : s;
+}
+/** Множественное число: TP("{0} сайт|{0} сайта|{0} сайтов", n) — русские формы one|few|many через «|»;
+    в словаре — {one: '…', other: '…'} (+ zero/two/few/many для арабского). {0} — число, {1}… — доп. аргументы. */
+function TP(key, n, ...args) {
+  const cat = new Intl.PluralRules(LANG === 'zh-Hans' ? 'zh' : LANG).select(n);
+  let s;
+  if (LANG === 'ru' || typeof I18N[key] !== 'object') {
+    if (LANG !== 'ru') window.__missing.add(key);
+    const f = key.split('|'); s = f[{one: 0, few: 1, many: 2}[new Intl.PluralRules('ru').select(n)] ?? 1];
+  } else s = I18N[key][cat] ?? I18N[key].other;
+  return [n, ...args].reduce((a, v, i) => a.replaceAll(`{${i}}`, v), s);
+}
+/** Идентификатор-строка (не переводится здесь, но переводится при показе через T(k)) — метка для проверки словарей. */
+const K = s => s;
+if (LANG !== 'ru') document.write(`<script src="i18n/${LANG}.js"><\/script>`);
+</script>
+<style>
+:root{
+  --bg:#fbf6f2; --bg2:#fff; --ink:#1d1b20; --ink2:#5d5862; --muted:#8d8792; --line:#ebe3dd;
+  --accent:#e0457b; --accent-ink:#fff; --accent-soft:#fde6ee; --blue:#2f7cf6;
+  --win:#ffffff; --side:#f4f2f1; --bar:#ecebea; --sel:#2f7cf6; --sel-ink:#fff; --hover:rgba(0,0,0,.05);
+  --chip:#f1ece8; --ok:#28a85a; --warn:#e8960c; --bad:#e5484d; --track:#ebe8e6;
+  --shadow:0 40px 80px -30px rgba(80,30,50,.35),0 0 0 1px rgba(0,0,0,.07);
+  --code:#2a2530; --code-ink:#f5eef2;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141216; --bg2:#1c1a1f; --ink:#f3eff4; --ink2:#b9b2bc; --muted:#8a838e; --line:#2d2930;
+  --accent:#f06a98; --accent-soft:#3a2230; --blue:#4a90ff;
+  --win:#1f1e21; --side:#29282b; --bar:#323134; --sel:#3a7df0; --hover:rgba(255,255,255,.06);
+  --chip:#2b2730; --track:#38353b; --shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);
+  --code:#0e0c10;
+}}
+:root[data-theme="dark"]{
+  --bg:#141216; --bg2:#1c1a1f; --ink:#f3eff4; --ink2:#b9b2bc; --muted:#8a838e; --line:#2d2930;
+  --accent:#f06a98; --accent-soft:#3a2230; --blue:#4a90ff;
+  --win:#1f1e21; --side:#29282b; --bar:#323134; --sel:#3a7df0; --hover:rgba(255,255,255,.06);
+  --chip:#2b2730; --track:#38353b; --shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);
+  --code:#0e0c10;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px}
+.topbar select{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:24px 0 40px}
+.hero h1{font-size:clamp(38px,6vw,60px);line-height:1.02;letter-spacing:-.03em;margin:0 0 16px}
+.hero h1 span{color:var(--accent)}
+.hero p.lead{font-size:20px;color:var(--ink2);margin:0 0 24px;max-width:34em}
+.hero-img{justify-self:center;width:min(380px,100%);aspect-ratio:1;border-radius:32px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.chips li{background:var(--chip);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--ink2)}
+
+/* sections */
+section{padding:36px 0}
+h2{font-size:clamp(28px,4vw,38px);letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--ink2);margin:0 0 24px;font-size:18px}
+
+/* dock */
+.dock{display:flex;gap:4px;overflow-x:auto;padding:8px;margin:0 -8px 18px;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:78px;padding:10px 4px;border:0;border-radius:18px;background:transparent;cursor:pointer;font-size:13px;color:var(--ink2);transition:background .15s,transform .15s}
+.dock button img{width:52px;height:52px;border-radius:14px;transition:transform .2s}
+.dock button:hover img{transform:translateY(-3px) scale(1.06)}
+.dock button[aria-selected="true"]{background:var(--bg2);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+
+/* window */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.win{background:var(--win);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;position:relative;font-size:13.5px}
+.win-bar{height:38px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bar);border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.win-title{flex:1;text-align:center;font-weight:600;color:var(--ink2);margin-right:52px}
+.win-body{display:grid;grid-template-columns:190px minmax(0,1fr);height:520px}
+.side{background:var(--side);border-right:1px solid var(--line);padding:12px 8px;overflow:auto}
+.side .app{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;font-weight:700}
+.side .app img{width:26px;height:26px;border-radius:7px}
+.side button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:transparent;padding:7px 10px;border-radius:7px;cursor:pointer;text-align:left}
+.side button:hover{background:var(--hover)}
+.side button kbd{font:inherit;font-size:11.5px;color:var(--muted)}
+.side button.on{background:var(--sel);color:var(--sel-ink)}.side button.on kbd{color:rgba(255,255,255,.75)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.main-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 10px}
+.main-head h3{margin:0;font-size:19px;letter-spacing:-.01em}
+.pane{flex:1;overflow:auto;padding:4px 18px 18px;min-height:0}
+.hint{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.hint b{color:var(--accent)}
+.toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,20px);opacity:0;background:rgba(30,28,33,.92);color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;pointer-events:none;transition:.25s;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* about card */
+.about{background:var(--bg2);border-radius:18px;padding:20px 22px;box-shadow:0 0 0 1px var(--line)}
+.about .tag{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.about h4{font-size:24px;margin:2px 0 8px;letter-spacing:-.01em}
+.about p{color:var(--ink2);margin:0 0 12px}
+.about ul{margin:0 0 14px;padding-left:20px}.about li{margin:5px 0}
+.about .note{font-size:13px;color:var(--muted)}
+
+/* ui kit inside window */
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.ui-btn{border:0;border-radius:7px;padding:6px 12px;background:var(--chip);cursor:pointer;font-size:13px;white-space:nowrap}
+.ui-btn:hover{filter:brightness(.96)}
+.ui-btn.pri{background:var(--sel);color:#fff}
+.ui-btn.red{background:var(--bad);color:#fff}
+.ui-btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;background:var(--chip);border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12.5px}
+.seg button.on{background:var(--win);box-shadow:0 1px 2px rgba(0,0,0,.15);font-weight:600}
+.search{border:1px solid var(--line);background:var(--win);border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;color:var(--ink);min-width:0;width:180px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.card{background:var(--side);border-radius:12px;padding:12px}
+.card .k{font-size:12px;color:var(--muted)}.card .v{font-size:22px;font-weight:700;letter-spacing:-.02em}.card .s{font-size:12px;color:var(--ink2)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-weight:600;font-size:13px}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+.t th{text-align:left;font-weight:600;color:var(--ink2);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--win);cursor:default}
+.t th.sort{cursor:pointer}.t th.sort:hover{color:var(--ink)}
+.t td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t tr.sel td{background:var(--sel);color:#fff}
+.t tbody tr{cursor:default}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;color:#fff;font-size:11px;font-weight:700;vertical-align:middle;margin-right:7px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:12px;align-items:center;background:var(--side);border-radius:10px;padding:10px 12px}
+.item .ttl{font-weight:600}.item .meta{font-size:12px;color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .4s}
+.muted{color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted)}.dot.on{background:var(--ok)}
+.split{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;height:100%}
+.split .l{display:flex;flex-direction:column;gap:2px;overflow:auto}
+.split .l button{display:flex;justify-content:space-between;gap:8px;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+.split .l button.on{background:var(--sel);color:#fff}
+.split .l button:not(.on):hover{background:var(--hover)}
+.chk{accent-color:var(--sel);width:15px;height:15px;margin:0}
+.switch{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--track);position:relative;cursor:pointer;transition:.2s;flex:0 0 auto;margin:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:.2s}
+.switch:checked{background:var(--ok)}.switch:checked::after{left:16px}
+svg text{fill:var(--ink2);font-size:11px}
+.chart-wrap{position:relative}
+.tip{position:absolute;pointer-events:none;background:rgba(30,28,33,.92);color:#fff;font-size:12px;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+.big-scan{display:grid;place-items:center;text-align:center;gap:14px;padding:30px 0}
+.scan-btn{width:150px;height:150px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:18px;font-weight:700;background:radial-gradient(circle at 30% 25%,#7fb2ff,#2f6ee8 60%,#2350b8);box-shadow:0 18px 40px -12px rgba(47,110,232,.7);transition:transform .15s}
+.scan-btn:hover{transform:scale(1.04)}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--track);border-top-color:var(--sel);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+details.tree summary{cursor:pointer;padding:4px 6px;border-radius:6px;list-style:none;display:flex;gap:6px;align-items:center}
+details.tree summary::-webkit-details-marker{display:none}
+details.tree summary::before{content:"▸";color:var(--muted);width:10px;transition:transform .15s}
+details.tree[open]>summary::before{transform:rotate(90deg)}
+details.tree summary:hover{background:var(--hover)}
+details.tree .kids{padding-left:18px}
+.leaf{padding:4px 6px 4px 22px;display:flex;gap:6px;align-items:center}
+.tline{display:flex;gap:10px;flex:1;justify-content:space-between}
+.tline .num{color:var(--ink2);font-size:12px;min-width:150px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;color:#fff;background:var(--muted)}
+.ed{border:1px solid var(--line);border-radius:10px;padding:14px;min-height:90px;background:var(--win)}
+.qp{position:absolute;width:300px;background:var(--win);border-radius:12px;box-shadow:0 20px 50px -10px rgba(0,0,0,.45),0 0 0 1px var(--line);padding:8px;z-index:3}
+.qp .q{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;font-size:13px;cursor:pointer}
+.qp .q.on{background:var(--sel);color:#fff}
+.qp .q kbd{margin-left:auto;font:inherit;font-size:11px;opacity:.6}
+.code{background:var(--code);color:var(--code-ink);border-radius:14px;padding:18px 20px;font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre}
+.code .c{color:#9d93a3}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.step{background:var(--bg2);border-radius:16px;padding:18px;box-shadow:0 0 0 1px var(--line)}
+.step b{display:block;font-size:17px;margin-bottom:4px}
+.step span{color:var(--ink2);font-size:15px}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px;text-align:center}
+
+/* Key */
+.tmdesk{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:12px;border-radius:12px;background:linear-gradient(135deg,#5b8def,#9b6fd8 55%,#e08aa8)}
+.tmdesk>.muted{color:rgba(255,255,255,.85)}
+.tmp{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:13px;background:rgba(23,23,23,.88);border:1.2px solid;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:grab}
+.tmp{transition:opacity .2s}.tmp:hover{opacity:1!important}
+.lbtn{display:inline-block;padding:3px 10px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;background:var(--ok)}.lbtn.run{background:var(--blue)}
+.tmp button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:10px;cursor:pointer;flex:0 0 auto}
+.kbar{display:flex;justify-content:flex-end;align-items:center;gap:12px;background:var(--bar);border-radius:8px;padding:5px 12px;font-size:12.5px;margin-bottom:12px;color:var(--ink2)}
+.kind{font-weight:800;color:var(--ink);padding:1px 7px;border-radius:5px;background:color-mix(in srgb,var(--blue) 22%,transparent);transition:background .2s}
+.kind.caps{background:color-mix(in srgb,var(--warn) 32%,transparent)}
+.kp{position:absolute;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#33c7ff,#126bed);box-shadow:0 10px 24px -8px rgba(0,0,0,.45);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;z-index:4;max-width:280px}
+.kp.show{opacity:1;transform:none}
+.kp b{font-size:17px;display:block;line-height:1.2}.kp small{display:block;font-size:11.5px;opacity:.92;line-height:1.3}
+.kp.ok{background:linear-gradient(135deg,#4dd173,#1f9959)}.kp.caps{background:linear-gradient(135deg,#ffa940,#f08a00)}.kp.warn{background:linear-gradient(135deg,#ff7a45,#e5484d)}
+.kfield{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--win);color:var(--ink)}
+.kfield:focus{outline:2px solid color-mix(in srgb,var(--sel) 55%,transparent);outline-offset:0}
+.kkey{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 9px;border-radius:7px;background:var(--win);box-shadow:0 2px 0 var(--line),0 0 0 1px var(--line);font-weight:600;font-size:13px}
+.kout{border:1px solid color-mix(in srgb,var(--blue) 35%,var(--line));background:color-mix(in srgb,var(--blue) 7%,var(--win));border-radius:10px;padding:12px;min-height:70px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+/* Desktop */
+.dm-desk{position:relative;min-height:190px;border-radius:12px;overflow:hidden;padding:10px 128px 10px 10px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px 2px;background:linear-gradient(135deg,#7aa7ff 0%,#a68cf5 45%,#f29ab8 100%)}
+.dm-f{width:60px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:6px;color:#fff;font-size:10px;line-height:1.2;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45);transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .7s;will-change:transform}
+.dm-f .th{width:38px;height:30px;display:grid;place-items:center;font-size:27px;text-shadow:none}
+.dm-f .shot{width:38px;height:26px;border-radius:3px;background:linear-gradient(#e9eef7 0 5px,#fff 5px);box-shadow:0 1px 3px rgba(0,0,0,.35);position:relative}
+.dm-f .shot::after{content:"";position:absolute;left:5px;right:12px;top:9px;height:3px;border-radius:2px;background:#9fb4d8;box-shadow:0 6px 0 #cfd9ea,0 12px 0 #cfd9ea}
+.dm-f .nm{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.dm-f.pop{animation:dmpop .45s ease-out}
+@keyframes dmpop{from{transform:scale(.3);opacity:0}}
+.dm-target{position:absolute;right:10px;top:10px;width:108px;padding:8px 4px;border:2px dashed rgba(255,255,255,.75);border-radius:12px;color:#fff;text-align:center;font-size:11.5px;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.4);transition:transform .2s}
+.dm-target .fd{font-size:34px;text-shadow:none}
+.dm-target b{display:block;font-size:20px}
+.dm-target.bump{transform:scale(1.08)}
+.dm-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:700px){.dm-cols{grid-template-columns:1fr}.dm-desk{padding-right:12px;padding-bottom:110px}.dm-target{top:auto;bottom:10px}}
+@media (max-width:980px){.stage{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .hero{grid-template-columns:1fr;padding-top:32px;gap:24px}
+  .hero-img{width:min(280px,80%);order:-1}
+  .win-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:600px}
+  .side{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  .side .app{display:none}
+  .side button{width:auto;white-space:nowrap}.side button kbd{display:none}
+  .win-title{margin-right:0}
+  .split{grid-template-columns:1fr;height:auto}
+  .split .l{flex-direction:row;overflow-x:auto}
+  .split .l button{white-space:nowrap}
+  .steps{grid-template-columns:1fr}
+  .search{width:130px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar"><a class="cv-back" id="cvBack" href="../">← CV</a><select id="langSel" aria-label="Language"></select></div>
+  <header class="hero">
+    <div>
+      <h1>Mom's <span>Tool Toys</span></h1>
+      <p class="lead" data-i18n>Двенадцать маленьких приложений для домашнего Mac и одно окно, чтобы их запускать. Wi-Fi, скорость, уборка, диски, приватность, батарея, буфер обмена, помощь, безопасность, раскладка, порядок на столе и время работы — понятно и без лишнего.</p>
+      <div class="btns">
+        <a class="btn" href="#demo" data-i18n>Попробовать на странице ↓</a>
+        <a class="btn ghost" href="https://github.com/kitarasenka/moms-tool-toys" data-i18n>Исходники на GitHub</a>
+      </div>
+      <ul class="chips">
+        <li data-i18n>macOS 14 и новее</li><li data-i18n>Без аккаунтов и подписок</li><li data-i18n>Данные остаются на Mac</li><li data-i18n>Открытый код</li>
+      </ul>
+    </div>
+    <div class="hero-img"><img src="img/hero.jpg" data-i18n-alt alt="Мама за ноутбуком, вокруг — значки инструментов: Wi-Fi, графики, уборка"></div>
+  </header>
+
+  <section id="demo">
+    <h2 data-i18n>Попробуйте прямо здесь</h2>
+    <p class="sub" data-i18n>Выберите приложение, листайте разделы и нажимайте кнопки — окно работает как настоящее, только на выдуманных данных.</p>
+    <div class="dock" id="dock" role="tablist" data-i18n-aria-label aria-label="Приложения"></div>
+    <div class="stage">
+      <div>
+        <div class="win" id="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title" id="winTitle"></span></div>
+          <div class="win-body">
+            <nav class="side" id="side"></nav>
+            <div class="main">
+              <div class="main-head"><h3 id="secTitle"></h3><div id="secTools" class="row"></div></div>
+              <div class="pane" id="pane"></div>
+            </div>
+          </div>
+          <div class="toast" id="toast"></div>
+        </div>
+        <div class="hint" id="hint"></div>
+      </div>
+      <aside class="about" id="about"></aside>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 data-i18n>Как установить</h2>
+    <p class="sub" data-i18n>Приложения собираются из исходников на вашем Mac — это пара минут.</p>
+    <div class="steps">
+      <div class="step"><b data-i18n>1. Инструменты Apple</b><span data-i18n>Нужны Command Line Tools: <code>xcode-select --install</code>. Для Wifi ещё Node.js.</span></div>
+      <div class="step"><b data-i18n>2. Скачать и собрать</b><span data-i18n>Двойной щелчок по <code>Установить.command</code> в папке проекта — он соберёт всё и положит в «Программы». Или <code>./install.sh</code> в Терминале.</span></div>
+      <div class="step"><b data-i18n>3. Запустить</b><span data-i18n>Откройте «Mom's Tool Toys» через Spotlight или Launchpad — дальше всё оттуда.</span></div>
+    </div>
+<div class="code"><span class="c" data-i18n># скачать</span>
+git clone https://github.com/kitarasenka/moms-tool-toys.git
+cd moms-tool-toys
+
+<span class="c" data-i18n># собрать и установить всё в /Applications</span>
+./install.sh
+
+<span class="c" data-i18n># запустить</span>
+open -a "Mom's Tool Toys"</div>
+  </section>
+</div>
+
+<footer data-i18n>Mom's Tool Toys · сделано для домашнего Mac · <a href="https://github.com/kitarasenka/moms-tool-toys">GitHub</a> · <a href="https://t.me/marstut">Telegram разработчика @marstut</a></footer>
+
+<script>
+"use strict";
+/* ---------- язык: статичный текст и переключатель ---------- */
+$$x('[data-i18n]').forEach(el => { el.innerHTML = T(el.innerHTML.trim().replace(/\s+/g, ' ')); });
+for (const a of ['alt', 'aria-label', 'content']) $$x(`[data-i18n-${a}]`).forEach(el => el.setAttribute(a, T(el.getAttribute(a))));
+function $$x(s) { return [...document.querySelectorAll(s)]; }
+(() => {
+  const sel = document.getElementById('langSel');
+  sel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${v}</option>`).join('');
+  sel.onchange = () => {
+    try { localStorage.setItem('lang', sel.value); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.set('lang', sel.value); location.href = u.href;
+  };
+})();
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ri = (a, b) => Math.round(rnd(a, b));
+const fmt = (n, d = 0) => n.toLocaleString(LOCALE, {minimumFractionDigits: d, maximumFractionDigits: d});
+const gb = x => x >= 1 ? T('{0} ГБ', fmt(x, 1)) : T('{0} МБ', fmt(Math.max(1, Math.round(x * 1024))));
+const mb = x => x >= 1024 ? T('{0} ГБ', fmt(x / 1024, 1)) : T('{0} МБ', fmt(Math.round(x)));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const hhmm = (d = new Date()) => d.toTimeString().slice(0, 5);
+const ICOL = ['#e0457b', '#2f7cf6', '#28a85a', '#e8960c', '#8b5cf6', '#14a3b8', '#d9534f', '#6b7280', '#c026d3', '#0ea5e9'];
+const icon = (name, i) => `<span class="ic" style="background:${ICOL[(i ?? name.length) % ICOL.length]}">${esc(name[0])}</span>`;
+let timers = [];
+const every = (fn, ms) => { const id = setInterval(fn, ms); timers.push(id); return id; };
+const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+const stopTimers = () => { timers.forEach(id => { clearInterval(id); clearTimeout(id); }); timers = []; };
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function tools(html) { $('#secTools').innerHTML = html; return $('#secTools'); }
+function median(a) { const b = a.filter(v => v != null).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : null; }
+
+/* ================= Wifi ================= */
+const wifi = {r: [], n: [], fault: null, left: 0, peak: 0, lost: 0,
+  events: [
+    {t: '21:47', kind: 'wifi', title: T('Переключение на другую точку доступа'), details: T('пик 140 мс, потеряно 2 пакета, канал 36 → 6'), hint: T('Mac перескочил на 2,4 ГГц — в спальне сигнал 5 ГГц слабый.')},
+    {t: '13:02', kind: 'isp', title: T('Интернет пропадал на 40 с, роутер в порядке'), details: T('до роутера 3 мс, до 1.1.1.1 — 38 потерь подряд'), hint: T('Домашняя сеть работала — сбой у провайдера.')},
+    {t: '08:14', kind: 'wifi', title: T('Задержка и потери до роутера'), details: T('пик 212 мс, потеряно 3 пакета, сигнал −71 дБм'), hint: T('Слабый сигнал в этой комнате — загляните в «Карту покрытия».')},
+  ],
+  devices: [
+    {name: T('Роутер'), vendor: 'ZTE Corporation', kind: T('Роутер'), ip: '192.168.1.1', on: true},
+    {name: T('MacBook мамы'), vendor: 'Apple', kind: T('Компьютер'), ip: '192.168.1.23', on: true},
+    {name: T('iPhone мамы'), vendor: T('— частный адрес'), kind: T('Телефон'), ip: '192.168.1.31', on: true},
+    {name: T('Телевизор'), vendor: 'LG Electronics', kind: T('Телевизор'), ip: '192.168.1.40', on: true},
+    {name: T('Пылесос'), vendor: 'Beijing Roborock', kind: T('Умный дом'), ip: '192.168.1.52', on: false},
+    {name: T('Планшет Маши'), vendor: 'Samsung Electronics', kind: T('Планшет'), ip: '192.168.1.57', on: true},
+    {name: '', vendor: 'Espressif Inc.', kind: T('Умный дом (розетка, лампа)'), ip: '192.168.1.63', on: true},
+  ],
+  pts: [{x: 150, y: 70, s: -41}, {x: 520, y: 120, s: -72}],
+  speeds: [{t: T('вчера 19:20'), d: 287, u: 46, l: 41}, {t: T('вчера 09:05'), d: 312, u: 48, l: 33}],
+};
+for (let i = 0; i < 120; i++) { const r = rnd(2, 6); wifi.r.push(r); wifi.n.push(r + rnd(10, 18)); }
+function wifiTick() {
+  let r = rnd(2, 6), n = r + rnd(10, 18);
+  if (wifi.fault === 'wifi') { r = Math.random() < .18 ? null : rnd(40, 260); n = r == null ? null : r + rnd(10, 30); }
+  else if (wifi.fault === 'isp') { n = Math.random() < .3 ? null : rnd(160, 420); }
+  if (wifi.fault) {
+    const v = wifi.fault === 'wifi' ? r : n;
+    if (v == null) wifi.lost++; else wifi.peak = Math.max(wifi.peak, v);
+    if (--wifi.left <= 0) {
+      wifi.events.unshift(wifi.fault === 'wifi'
+        ? {t: hhmm(), kind: 'wifi', title: T('Задержка и потери до роутера'), details: `${T('пик {0} мс, потеряно {1} пакетов, сигнал −74 дБм', Math.round(wifi.peak), wifi.lost)}`, hint: T('Похоже на слабый сигнал или помехи: подойдите ближе к роутеру или перейдите на 5 ГГц.')}
+        : {t: hhmm(), kind: 'isp', title: T('Интернет тормозил, роутер в порядке'), details: `${T('до 1.1.1.1 пик {0} мс, потеряно {1}', Math.round(wifi.peak), wifi.lost)}`, hint: T('Домашняя сеть работает — проблема у провайдера. Повторяется — звоните им.')});
+      wifi.fault = null;
+      toast(T('Сбой закончился — запись появилась в «Событиях»'));
+    }
+  }
+  wifi.r.push(r); wifi.n.push(n); wifi.r.shift(); wifi.n.shift();
+}
+function linePath(arr, w, h, max) {
+  let d = '', pen = false;
+  arr.forEach((v, i) => {
+    const x = i * w / (arr.length - 1);
+    if (v == null) { pen = false; return; }
+    const y = h - 8 - Math.sqrt(Math.min(v, max) / max) * (h - 16);
+    d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); pen = true;
+  });
+  return d;
+}
+function wifiOverview(p) {
+  tools(T('<button class="ui-btn" id="fW">Сымитировать сбой Wi-Fi</button><button class="ui-btn" id="fI">Сбой провайдера</button>'));
+  p.innerHTML = `
+    <div class="row" style="margin-bottom:12px"><span id="wPill"></span></div>
+    <div class="cards" style="margin-bottom:14px">
+      <div class="card"><div class="k">${T('До роутера')}</div><div class="v" id="wR"></div><div class="s">${T('медиана, 10 с')}</div></div>
+      <div class="card"><div class="k">${T('До интернета')}</div><div class="v" id="wN"></div><div class="s">1.1.1.1</div></div>
+      <div class="card"><div class="k">${T('Сигнал')}</div><div class="v" id="wS">−52</div><div class="s">${T('дБм · шум −94')}</div></div>
+      <div class="card"><div class="k">${T('Сеть')}</div><div class="v" style="font-size:17px;padding:4px 0">${T('Дом_5G')}</div><div class="s">${T('канал 36 · 5 ГГц')}</div></div>
+    </div>
+    <svg viewBox="0 0 600 170" preserveAspectRatio="none" style="width:100%;height:170px;background:var(--side);border-radius:10px">
+      <line x1="0" x2="600" y1="49" y2="49" stroke="var(--line)"/><line x1="0" x2="600" y1="108" y2="108" stroke="var(--line)"/>
+      <path id="wpN" fill="none" stroke="#e0457b" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <path id="wpR" fill="none" stroke="#2f7cf6" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <g id="wLost"></g>
+    </svg>
+    <div class="row muted" style="font-size:12px;margin-top:6px"><span style="color:#2f7cf6">${T('━ роутер')}</span><span style="color:#e0457b">${T('━ интернет')}</span><span style="color:var(--bad)">${T('▮ потерян пакет')}</span><span class="grow"></span><span>${T('последние 30 с')}</span></div>`;
+  const draw = () => {
+    $('#wpR').setAttribute('d', linePath(wifi.r, 600, 170, 300));
+    $('#wpN').setAttribute('d', linePath(wifi.n, 600, 170, 300));
+    $('#wLost').innerHTML = wifi.r.map((v, i) => v == null ? `<rect x="${i * 600 / 119 - 1.5}" y="0" width="3" height="10" fill="var(--bad)"/>` : (wifi.n[i] == null ? `<rect x="${i * 600 / 119 - 1.5}" y="0" width="3" height="10" fill="var(--warn)"/>` : '')).join('');
+    const mr = median(wifi.r.slice(-40)), mn = median(wifi.n.slice(-40));
+    $('#wR').textContent = mr == null ? '—' : T('{0} мс', Math.round(mr));
+    $('#wN').textContent = mn == null ? '—' : T('{0} мс', Math.round(mn));
+    $('#wS').textContent = wifi.fault === 'wifi' ? '−74' : '−52';
+    $('#wPill').innerHTML = wifi.fault === 'wifi' ? T('<span class="pill bad">Сбой Wi-Fi: роутер отвечает с задержкой и потерями</span>')
+      : wifi.fault === 'isp' ? T('<span class="pill warn">Сбой у провайдера: роутер в порядке, интернет — нет</span>')
+      : T('<span class="pill ok">Всё в порядке</span>');
+  };
+  const start = k => { wifi.fault = k; wifi.left = 22; wifi.peak = 0; wifi.lost = 0; draw(); };
+  $('#fW').onclick = () => start('wifi'); $('#fI').onclick = () => start('isp');
+  draw(); every(() => { wifiTick(); draw(); }, 250);
+}
+function wifiEvents(p) {
+  tools('');
+  p.innerHTML = `<div class="list">${wifi.events.map(e => `
+    <div class="item" style="align-items:flex-start">
+      <span class="badge" style="background:${e.kind === 'wifi' ? 'var(--bad)' : 'var(--warn)'}">${e.kind === 'wifi' ? 'Wi-Fi' : T('Провайдер')}</span>
+      <div class="grow"><div class="ttl">${esc(e.title)}</div><div class="meta">${esc(e.details)}</div><div style="margin-top:4px">💡 ${esc(e.hint)}</div></div>
+      <span class="muted">${e.t}</span></div>`).join('')}</div>`;
+}
+function wifiDevices(p) {
+  tools(T('<span class="muted" style="font-size:12px">обновление раз в минуту</span>'));
+  const draw = () => {
+    p.innerHTML = `<table class="t"><thead><tr><th></th><th>${T('Имя (щёлкните, чтобы подписать)')}</th><th>${T('Производитель')}</th><th>${T('Тип')}</th><th>${T('Адрес')}</th></tr></thead><tbody>${wifi.devices.map((d, i) => `
+      <tr><td><span class="dot ${d.on ? 'on' : ''}"></span></td><td><span contenteditable="true" spellcheck="false" data-i="${i}" style="outline:none;border-bottom:1px dashed var(--line);display:inline-block;min-width:90px">${esc(d.name)}</span>${d.name ? '' : T('<span class="muted" style="font-size:12px"> без имени</span>')}</td><td>${esc(d.vendor)}</td><td class="muted">${esc(d.kind)}</td><td class="num">${d.ip}</td></tr>`).join('')}</tbody></table>
+      <p class="muted" style="font-size:12px">${T('Производитель определяется по адресу устройства локально — адреса никуда не отправляются.')}</p>`;
+    $$('[contenteditable]', p).forEach(s => s.addEventListener('blur', () => { wifi.devices[s.dataset.i].name = s.textContent.trim(); toast(T('Подпись сохранена')); }));
+  };
+  draw();
+  every(() => { if (p.contains(document.activeElement) && document.activeElement.isContentEditable) return; const d = wifi.devices[ri(2, wifi.devices.length - 1)]; d.on = !d.on; draw(); }, 3500);
+}
+const ROOMS = [
+  {n: T('Гостиная'), x: 0, y: 0, w: 260, h: 200}, {n: T('Кухня'), x: 260, y: 0, w: 160, h: 140}, {n: T('Спальня'), x: 420, y: 0, w: 180, h: 200},
+  {n: T('Коридор'), x: 260, y: 140, w: 160, h: 60}, {n: T('Детская'), x: 0, y: 200, w: 230, h: 140}, {n: T('Ванная'), x: 230, y: 200, w: 110, h: 140}, {n: T('Кабинет'), x: 340, y: 200, w: 260, h: 140}];
+const roomAt = (x, y) => ROOMS.findIndex(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+function sigAt(x, y) {
+  const d = Math.hypot(x - 110, y - 90), other = roomAt(x, y) !== 0;
+  return Math.max(-90, Math.round(-32 - d * .072 - (other ? 8 : 0) - (d > 330 ? 7 : 0) + rnd(-2, 2)));
+}
+const sigCol = s => s >= -55 ? '#28a85a' : s >= -65 ? '#a3c42b' : s >= -72 ? '#e8960c' : '#e5484d';
+function wifiMap(p) {
+  tools(T('<button class="ui-btn" id="mClr">Очистить точки</button>'));
+  p.innerHTML = `<svg viewBox="0 0 600 340" style="width:100%;cursor:crosshair;background:var(--side);border-radius:10px;display:block" id="map">
+    <defs><filter id="blur"><feGaussianBlur stdDeviation="16"/></filter></defs>
+    <g id="heat" filter="url(#blur)"></g>
+    ${ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="var(--ink2)" stroke-width="3"/><text x="${r.x + 10}" y="${r.y + 20}" style="font-size:13px;font-weight:600">${r.n}</text>`).join('')}
+    <g transform="translate(110 90)"><circle r="13" fill="var(--blue)"/><text y="4" text-anchor="middle" style="fill:#fff;font-size:12px">📶</text><text y="30" text-anchor="middle">${T('роутер')}</text></g>
+    <g id="pts"></g></svg>
+    <div class="row muted" style="font-size:12px;margin-top:8px"><span style="color:#28a85a">${T('● отлично')}</span><span style="color:#a3c42b">${T('● хорошо')}</span><span style="color:#e8960c">${T('● слабо')}</span><span style="color:#e5484d">${T('● плохо')}</span></div>`;
+  const draw = () => {
+    $('#heat').innerHTML = wifi.pts.map(q => `<circle cx="${q.x}" cy="${q.y}" r="46" fill="${sigCol(q.s)}" opacity=".55"/>`).join('');
+    $('#pts').innerHTML = wifi.pts.map(q => `<circle cx="${q.x}" cy="${q.y}" r="5" fill="${sigCol(q.s)}" stroke="#fff" stroke-width="2"/><text x="${q.x + 8}" y="${q.y - 7}" style="font-weight:700;fill:var(--ink)">${q.s}</text>`).join('');
+  };
+  const svg = $('#map');
+  svg.addEventListener('click', e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const s = sigAt(q.x, q.y); wifi.pts.push({x: q.x, y: q.y, s}); draw();
+    toast(`${T('{0}: {1} дБм — {2}', ROOMS[roomAt(q.x, q.y)]?.n || T('Точка'), s, s >= -55 ? T('отличный сигнал') : s >= -65 ? T('хороший сигнал') : s >= -72 ? T('слабовато') : T('плохо, тут будут сбои'))}`);
+  });
+  $('#mClr').onclick = () => { wifi.pts = []; draw(); };
+  draw();
+}
+function wifiSpeed(p) {
+  tools('');
+  p.innerHTML = `<div class="cards" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+      <div class="card"><div class="k">${T('Загрузка')}</div><div class="v" id="sD">—</div><div class="s">${T('Мбит/с')}</div></div>
+      <div class="card"><div class="k">${T('Отдача')}</div><div class="v" id="sU">—</div><div class="s">${T('Мбит/с')}</div></div>
+      <div class="card"><div class="k">${T('Задержка под нагрузкой')}</div><div class="v" id="sL">—</div><div class="s">${T('мс')}</div></div></div>
+    <div class="row" style="margin-bottom:16px"><button class="ui-btn pri" id="sGo">${T('Запустить замер')}</button><span class="muted" id="sSt">${T('Замер занимает ~30 с; пока он идёт, сбои не засчитываются.')}</span></div>
+    <table class="t"><thead><tr><th>${T('Когда')}</th><th class="num">${T('Загрузка')}</th><th class="num">${T('Отдача')}</th><th class="num">${T('Под нагрузкой')}</th></tr></thead><tbody id="sH"></tbody></table>`;
+  const hist = () => $('#sH').innerHTML = wifi.speeds.map(s => `<tr><td>${s.t}</td><td class="num">${T('{0} Мбит/с', s.d)}</td><td class="num">${T('{0} Мбит/с', s.u)}</td><td class="num">${T('{0} мс', s.l)}</td></tr>`).join('');
+  hist();
+  $('#sGo').onclick = () => {
+    const btn = $('#sGo'); btn.disabled = true; $('#sSt').textContent = T('Идёт замер…');
+    const D = ri(270, 330), U = ri(40, 52), L = ri(30, 48); let k = 0;
+    const id = every(() => {
+      k++; const f = Math.min(1, k / 40), j = f < 1 ? rnd(.85, 1.1) : 1;
+      $('#sD').textContent = Math.round(D * f * j); $('#sU').textContent = Math.round(U * Math.max(0, f - .3) / .7 * j); $('#sL').textContent = f > .5 ? Math.round(L * j) : '—';
+      if (k >= 40) { clearInterval(id); btn.disabled = false; $('#sSt').textContent = T('Готово.'); wifi.speeds.unshift({t: T('сегодня {0}', hhmm()), d: D, u: U, l: L}); hist(); }
+    }, 90);
+  };
+}
+
+/* ================= Perf ================= */
+const procs = [
+  {n: 'Google Chrome', k: 'app', cpu: 9, mem: 1840, thr: 41, net: 310, pid: 812, u: 'mama', sign: 'Developer ID · Google LLC'},
+  {n: 'Google Chrome Helper (Renderer)', k: 'app', cpu: 14, mem: 920, thr: 18, net: 0, pid: 815, u: 'mama', par: 'Google Chrome', sign: 'Developer ID · Google LLC'},
+  {n: 'Safari', k: 'app', cpu: 3, mem: 640, thr: 22, net: 45, pid: 640, u: 'mama', sign: 'Apple'},
+  {n: 'Xcode', k: 'app', cpu: 22, mem: 2730, thr: 64, net: 2, pid: 1201, u: 'mama', sign: 'Apple'},
+  {n: 'zoom.us', k: 'app', cpu: 17, mem: 510, thr: 47, net: 980, pid: 1402, u: 'mama', sign: 'Developer ID · Zoom Video Communications'},
+  {n: 'Telegram', k: 'app', cpu: 1, mem: 380, thr: 25, net: 12, pid: 733, u: 'mama', sign: 'Mac App Store'},
+  {n: 'Spotify', k: 'app', cpu: 2, mem: 290, thr: 33, net: 160, pid: 905, u: 'mama', sign: 'Developer ID · Spotify AB'},
+  {n: 'Finder', k: 'app', cpu: .4, mem: 160, thr: 9, net: 0, pid: 420, u: 'mama', sign: 'Apple'},
+  {n: 'WindowServer', k: 'sys', cpu: 11, mem: 450, thr: 21, net: 0, pid: 155, u: '_windowserver', sign: 'Apple'},
+  {n: 'kernel_task', k: 'sys', cpu: 6, mem: 30, thr: 520, net: 0, pid: 0, u: 'root', sign: 'Apple'},
+  {n: 'mds_stores', k: 'sys', cpu: 4, mem: 120, thr: 7, net: 0, pid: 388, u: 'root', sign: 'Apple'},
+  {n: 'photoanalysisd', k: 'sys', cpu: 3, mem: 210, thr: 6, net: 0, pid: 712, u: 'mama', sign: 'Apple'},
+  {n: 'Perf', k: 'app', cpu: 1.2, mem: 85, thr: 8, net: 0, pid: 1520, u: 'mama', sign: 'ad-hoc'},
+];
+procs.forEach(q => q.base = q.cpu);
+const jitter = () => procs.forEach(q => { q.cpu = Math.max(0, q.base * rnd(.55, 1.5)); q.netNow = q.net * rnd(.3, 1.6); });
+jitter();
+const cores = Array.from({length: 8}, () => rnd(5, 40));
+function perfOverview(p) {
+  tools('');
+  p.innerHTML = `<div class="cards" style="margin-bottom:14px">
+      <div class="card"><div class="k">${T('ЦП')}</div><div class="v" id="pC"></div><div class="s">${T('система + пользователь')}</div></div>
+      <div class="card"><div class="k">${T('Память')}</div><div class="v">${T('11,4 ГБ')}</div><div class="s">${T('из 16 ГБ · давление низкое')}</div></div>
+      <div class="card"><div class="k">${T('Сеть')}</div><div class="v" id="pN"></div><div class="s">${T('получено, в секунду')}</div></div>
+      <div class="card"><div class="k">${T('Диск')}</div><div class="v" id="pD"></div><div class="s">${T('чтение + запись')}</div></div></div>
+    <div style="font-weight:600;margin-bottom:6px">${T('Ядра процессора')}</div>
+    <div id="pCores" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:90px;align-items:end;margin-bottom:6px"></div>
+    <div style="font-weight:600;margin:14px 0 6px">${T('Память')}</div>
+    <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--track)">
+      <i style="width:42%;background:#2f7cf6"></i><i style="width:14%;background:#8b5cf6"></i><i style="width:9%;background:#e8960c"></i><i style="width:6%;background:#14a3b8"></i></div>
+    <div class="row muted" style="font-size:12px;margin:6px 0 14px"><span style="color:#2f7cf6">${T('■ приложения 6,7 ГБ')}</span><span style="color:#8b5cf6">${T('■ зарезервировано 2,2 ГБ')}</span><span style="color:#e8960c">${T('■ сжато 1,4 ГБ')}</span><span style="color:#14a3b8">${T('■ кэш 1,1 ГБ')}</span></div>
+    <div style="font-weight:600;margin-bottom:6px">${T('Больше всех грузят ЦП')}</div><div id="pTop" class="list"></div>`;
+  const draw = () => {
+    cores.forEach((c, i) => cores[i] = Math.max(2, Math.min(98, c + rnd(-14, 14))));
+    $('#pCores').innerHTML = cores.map(c => `<div style="height:100%;background:var(--track);border-radius:5px;display:flex;align-items:flex-end;overflow:hidden"><i style="display:block;width:100%;height:${c}%;background:${c > 75 ? 'var(--bad)' : 'var(--blue)'};transition:height .5s"></i></div>`).join('');
+    $('#pC').textContent = Math.round(cores.reduce((a, b) => a + b) / 8) + ' %';
+    $('#pN').textContent = T('{0} МБ', fmt(procs.reduce((a, q) => a + q.netNow, 0) / 1024, 1));
+    $('#pD').textContent = T('{0} МБ/с', ri(2, 40));
+    $('#pTop').innerHTML = [...procs].sort((a, b) => b.cpu - a.cpu).slice(0, 4).map((q, i) => `<div class="item" style="padding:7px 10px">${icon(q.n)}<span class="grow">${esc(q.n)}</span><b class="num">${fmt(q.cpu, 1)} %</b></div>`).join('');
+  };
+  draw(); every(() => { jitter(); draw(); }, 1200);
+}
+function perfProcs(p) {
+  let sortK = 'cpu', dir = -1, filt = 'all', q = '', sel = null;
+  tools(T('<div class="seg" id="pf"><button data-f="all" class="on">Все</button><button data-f="app">Приложения</button><button data-f="sys">Системные</button></div><input class="search" id="pq" placeholder="Поиск">'));
+  const cols = [['n', T('Имя')], ['cpu', T('% ЦП')], ['mem', T('Память')], ['thr', T('Потоки')], ['netNow', T('Сеть')], ['pid', 'PID'], ['u', T('Пользователь')]];
+  const draw = () => {
+    const rows = procs.filter(x => (filt === 'all' || x.k === filt) && (x.n + ' ' + x.pid + ' ' + x.u).toLowerCase().includes(q))
+      .sort((a, b) => (typeof a[sortK] === 'string' ? a[sortK].localeCompare(b[sortK]) : a[sortK] - b[sortK]) * dir);
+    const s = procs.find(x => x.n === sel);
+    p.innerHTML = `<table class="t"><thead><tr>${cols.map(([k, t]) => `<th class="sort ${k === 'n' || k === 'u' ? '' : 'num'}" data-k="${k}">${t}${k === sortK ? (dir < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(x => `<tr data-n="${esc(x.n)}" class="${x.n === sel ? 'sel' : ''}"><td>${icon(x.n)}${esc(x.n)}</td><td class="num">${fmt(x.cpu, 1)}</td><td class="num">${mb(x.mem)}</td><td class="num">${x.thr}</td><td class="num">${x.netNow ? T('{0} КБ/с', fmt(x.netNow, 0)) : '—'}</td><td class="num">${x.pid}</td><td>${x.u}</td></tr>`).join('')}</tbody></table>
+      <div class="item" style="margin-top:12px;display:block">${s ? `<div class="ttl">${T('Цепочка запуска')}</div><div style="margin:4px 0">kernel_task → launchd → ${s.par ? esc(s.par) + ' → ' : ''}<b>${esc(s.n)}</b></div><div class="meta">${T('Подпись: {0} · потоков {1} · открыто файлов {2} · соединений {3}', esc(s.sign), s.thr, ri(40, 400), s.net ? ri(3, 30) : 0)}</div>` : T('<span class="muted">Выберите процесс — внизу будет его инспектор: кто запустил, подпись, файлы и соединения.</span>')}</div>`;
+    $$('th', p).forEach(th => th.onclick = () => { const k = th.dataset.k; if (k === sortK) dir = -dir; else { sortK = k; dir = (k === 'n' || k === 'u') ? 1 : -1; } draw(); });
+    $$('tbody tr', p).forEach(tr => tr.onclick = () => { sel = tr.dataset.n; draw(); });
+  };
+  $$('#pf button').forEach(b => b.onclick = () => { $$('#pf button').forEach(x => x.classList.toggle('on', x === b)); filt = b.dataset.f; draw(); });
+  $('#pq').oninput = e => { q = e.target.value.toLowerCase(); draw(); };
+  draw(); every(() => { jitter(); draw(); }, 1500);
+}
+const ptree = {n: 'kernel_task', cpu: 6, mem: 30, kids: [{n: 'launchd', cpu: .3, mem: 12, kids: [
+  {n: 'WindowServer', cpu: 11, mem: 450},
+  {n: 'Google Chrome', cpu: 9, mem: 1840, net: 310, kids: [{n: 'Google Chrome Helper (Renderer)', cpu: 14, mem: 920}, {n: 'Google Chrome Helper (Renderer)', cpu: 6, mem: 610, net: 0}, {n: 'Google Chrome Helper (GPU)', cpu: 4, mem: 380}, {n: 'Google Chrome Helper', cpu: 1, mem: 140, net: 1250}]},
+  {n: 'Safari', cpu: 3, mem: 640, net: 45, kids: [{n: 'Safari Web Content', cpu: 5, mem: 720}, {n: 'Safari Networking', cpu: .5, mem: 60, net: 220}]},
+  {n: 'zoom.us', cpu: 17, mem: 510, net: 980, kids: [{n: 'caphost', cpu: 3, mem: 90}]},
+  {n: 'mds_stores', cpu: 4, mem: 120}]}]};
+function sumT(t) { const s = {cpu: t.cpu, mem: t.mem, net: t.net || 0}; (t.kids || []).forEach(k => { const c = sumT(k); s.cpu += c.cpu; s.mem += c.mem; s.net += c.net; }); return s; }
+function perfTree(p) {
+  tools('');
+  const line = (t, s) => `<span class="tline"><span>${icon(t.n)}${esc(t.n)}</span><span class="num">${fmt(s.cpu, 1)} % · ${mb(s.mem)}${s.net ? ' · ' + T('{0} КБ/с', fmt(s.net)) : ''}</span></span>`;
+  const node = (t, open) => t.kids ? `<details class="tree" ${open ? 'open' : ''}><summary>${line(t, sumT(t))}</summary><div class="kids">${t.kids.map(k => node(k, false)).join('')}</div></details>` : `<div class="leaf">${line(t, sumT(t))}</div>`;
+  p.innerHTML = node(ptree, true).replace('<details class="tree" ', '<details class="tree" open ').replace(/(<summary>.*?launchd.*?<\/summary>)/, '$1') ;
+  const l = $$('details', p)[1]; if (l) l.open = true;
+}
+const agents = [
+  {n: 'Google Updater', when: T('при входе'), dev: 'Google LLC', on: true, run: 921},
+  {n: 'Zoom Daemon', when: T('при загрузке системы'), dev: 'Zoom Video Communications', on: true, run: 233, sys: true},
+  {n: 'Adobe Creative Cloud', when: T('при входе, постоянно'), dev: 'Adobe Inc.', on: true, run: 1044},
+  {n: 'Spotify Web Helper', when: T('при входе'), dev: 'Spotify AB', on: false},
+  {n: 'com.oldvpn.helper', when: T('при загрузке системы'), dev: T('программа удалена'), on: true, orphan: true, sys: true},
+];
+function perfStartup(p) {
+  tools('');
+  const draw = () => {
+    p.innerHTML = `<div class="list">${agents.map((a, i) => `<div class="item">${icon(a.n, i)}<div class="grow"><div class="ttl">${esc(a.n)} ${a.orphan ? T('<span class="badge" style="background:var(--warn)">осиротела</span>') : ''}</div>
+      <div class="meta">${a.when} · ${esc(a.dev)} · ${a.on && a.run ? T('работает, PID {0}', a.run) : T('не работает')}${a.sys ? ' · ' + T('системная, нужен пароль') : ''}</div></div>
+      ${a.orphan ? `<button class="ui-btn" data-del="${i}">${T('Удалить')}</button>` : ''}<input type="checkbox" class="switch" data-i="${i}" ${a.on ? 'checked' : ''} title="${T('Запускать автоматически')}"></div>`).join('')}</div>`;
+    $$('.switch', p).forEach(s => s.onchange = () => { const a = agents[s.dataset.i]; a.on = s.checked; toast(a.on ? `${T('{0} снова запускается автоматически', a.n)}` : `${T('{0} больше не запустится — даже после перезагрузки', a.n)}`); draw(); });
+    $$('[data-del]', p).forEach(b => b.onclick = () => { const a = agents.splice(b.dataset.del, 1)[0]; toast(`${T('{0}: файл службы перенесён в Корзину', a.n)}`); draw(); });
+  };
+  draw();
+}
+const risks = [
+  {n: 'updater', path: '~/Downloads/FreeVideoConverter/updater', score: 6, why: [[T('Нет подписи'), 3], [T('Запуск из «Загрузок»'), 3]]},
+  {n: 'com.apple.syncd', path: '~/Library/.cache/syncd', score: 9, why: [[T('Маскировка под системный процесс без подписи Apple'), 4], [T('Нет подписи'), 3], [T('Скрытая папка без сертификата'), 2]]},
+  {n: 'sh', path: '/bin/sh ← Microsoft Word', score: 2, why: [[T('Офисное приложение запустило командную оболочку'), 2]]},
+  {n: 'node', path: '~/projects/site/node_modules/.bin/vite', score: 1, why: [[T('Ad-hoc подпись и высокая нагрузка на ЦП'), 1]]},
+];
+function perfSecurity(p) {
+  tools('');
+  const lvl = s => s >= 4 ? [T('Подозрительно'), 'var(--bad)'] : s >= 2 ? [T('Обратите внимание'), 'var(--warn)'] : [T('Замечание'), 'var(--muted)'];
+  const draw = () => {
+    p.innerHTML = risks.length ? `<div class="list">${risks.map((r, i) => { const [t, c] = lvl(r.score); return `<div class="item" style="align-items:flex-start">
+      <span class="badge" style="background:${c}">${r.score}</span><div class="grow"><div class="ttl">${esc(r.n)} <span style="color:${c};font-weight:600;font-size:12px">· ${t}</span></div><div class="meta">${esc(r.path)}</div>
+      <ul style="margin:6px 0 0;padding-left:18px">${r.why.map(([w, n]) => `<li>${esc(w)} <span class="muted">+${n}</span></li>`).join('')}</ul></div>
+      <button class="ui-btn" data-i="${i}">${T('Доверять')}</button></div>`; }).join('')}</div>
+      <p class="muted" style="font-size:12px">${T('Это не антивирус: Perf складывает типичные признаки и объясняет, почему процесс в списке.')}</p>` : T('<p>Подозрительных процессов нет 🎉</p>');
+    $$('[data-i]', p).forEach(b => b.onclick = () => { const r = risks.splice(b.dataset.i, 1)[0]; toast(`${T('«{0}» в списке доверенных — больше не помечается', r.n)}`); draw(); });
+  };
+  draw();
+}
+function perfHistory(p) {
+  tools(T('<span class="muted" style="font-size:12px">вчера</span>'));
+  const N = 144, pts = Array.from({length: N}, (_, i) => { const h = i / 6; const base = h < 7 ? 4 : h < 9 ? 15 : h < 13 ? 38 : h < 14 ? 12 : h < 18 ? 46 : h < 22 ? 28 : 8; return Math.max(1, Math.min(97, base + rnd(-8, 14) + (h > 15 && h < 15.6 ? 40 : 0))); });
+  const who = h => h < 7 ? 'Time Machine, mds_stores' : h < 9 ? 'Safari, Telegram' : h < 13 ? 'Xcode, Google Chrome' : h < 14 ? 'Spotify' : h < 18 ? 'Xcode, zoom.us, Chrome' : h < 22 ? 'Safari, Spotify' : 'photoanalysisd';
+  const d = pts.map((v, i) => `${i ? 'L' : 'M'}${(i * 600 / (N - 1)).toFixed(1)} ${(190 - v * 1.8).toFixed(1)}`).join('');
+  p.innerHTML = `<div class="chart-wrap"><svg viewBox="0 0 600 200" preserveAspectRatio="none" style="width:100%;height:200px;background:var(--side);border-radius:10px;display:block" id="hs">
+    <path d="${d}L600 200L0 200Z" fill="var(--blue)" opacity=".18"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <line id="hl" y1="0" y2="200" stroke="var(--ink2)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" style="display:none"/></svg><div class="tip" id="ht"></div></div>
+    <div class="row muted" style="font-size:12px;justify-content:space-between;margin-top:4px"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+    <div class="cards" style="margin-top:14px"><div class="card"><div class="k">${T('Средняя нагрузка')}</div><div class="v">${Math.round(pts.reduce((a, b) => a + b) / N)} %</div></div><div class="card"><div class="k">${T('Пик')}</div><div class="v">${Math.round(Math.max(...pts))} %</div><div class="s">${T('в 15:20 — Xcode')}</div></div><div class="card"><div class="k">${T('Трафик')}</div><div class="v">${T('6,8 ГБ')}</div></div><div class="card"><div class="k">${T('Записано')}</div><div class="v">${T('23 ч')}</div></div></div>`;
+  const svg = $('#hs'), tip = $('#ht'), hl = $('#hl');
+  svg.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), i = Math.round(f * (N - 1)), m = i * 10;
+    hl.setAttribute('x1', f * 600); hl.setAttribute('x2', f * 600); hl.style.display = '';
+    tip.style.display = 'block'; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (190 - pts[i] * 1.8) / 200 * r.height + 'px';
+    tip.textContent = `${T('{0}:{1} — ЦП {2} %: {3}', String(m / 60 | 0).padStart(2, '0'), String(m % 60).padStart(2, '0'), Math.round(pts[i]), who(m / 60))}`;
+  });
+  svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; hl.style.display = 'none'; });
+}
+
+/* ================= Cleaner ================= */
+const junk = [
+  {c: T('Система'), items: [{n: T('Кэши приложений'), s: 3.2, on: true}, {n: T('Журналы и отчёты о сбоях'), s: .41, on: true}, {n: T('Временные файлы старше недели'), s: .69, on: true}, {n: T('Корзина'), s: 1.8, on: true}]},
+  {c: T('Браузеры'), items: [{n: T('Кэш Safari'), s: .38, on: true}, {n: T('Кэш Google Chrome'), s: .74, on: true}, {n: T('Кэш Яндекс Браузера'), s: .21, on: true}]},
+  {c: T('Разработка'), items: [{n: 'Xcode DerivedData', s: 14.2, on: false}, {n: T('Кэш npm'), s: 2.1, on: false}, {n: T('Кэш Homebrew'), s: 1.3, on: false}]},
+  {c: T('Файлы'), items: [{n: T('Вложения Почты'), s: 1.1, on: true}, {n: T('Установщики .dmg и .pkg в Загрузках'), s: 4.6, on: false, trash: true}, {n: T('Прошивки iPhone и iPad'), s: 6.9, on: true}]},
+];
+let cleanState = 'idle';
+function cleanSmart(p) {
+  tools('');
+  const total = () => junk.flatMap(g => g.items).filter(i => i.on).reduce((a, i) => a + i.s, 0);
+  const draw = () => {
+    if (cleanState === 'idle') {
+      p.innerHTML = `<div class="big-scan"><button class="scan-btn" id="cGo">${T('Сканировать')}</button><div class="muted">${T('Найдём кэши, журналы, временные файлы и всё, что можно убрать без вреда.')}</div></div>`;
+      $('#cGo').onclick = () => { cleanState = 'scan'; draw(); };
+    } else if (cleanState === 'scan') {
+      p.innerHTML = `<div class="big-scan"><div class="spin"></div><div><b>${T('Ищем…')}</b></div><div class="muted" id="cPath"></div></div>`;
+      const paths = ['~/Library/Caches', '~/Library/Logs', '$TMPDIR', '~/.Trash', T('Safari, Chrome, Яндекс'), '~/Library/Developer/Xcode', '~/Library/Mail Downloads', '~/Downloads'];
+      let k = 0; const id = every(() => { $('#cPath').textContent = paths[k++ % paths.length]; if (k > 14) { clearInterval(id); cleanState = 'found'; draw(); } }, 180);
+    } else if (cleanState === 'found') {
+      p.innerHTML = `<div class="cards" style="margin-bottom:14px">${junk.map(g => { const s = g.items.filter(i => i.on).reduce((a, i) => a + i.s, 0); return `<div class="card"><div class="k">${g.c}</div><div class="v">${gb(s)}</div><div class="s">${T('{0} из {1} отмечено', g.items.filter(i => i.on).length, g.items.length)}</div></div>`; }).join('')}</div>
+        <div class="row"><button class="ui-btn pri" id="cDo" style="padding:9px 18px;font-size:14px">${T('Очистить {0}', gb(total()))}</button><span class="muted">${T('Подробно и с галочками — в разделе «Мусор».')}</span></div>`;
+      $('#cDo').onclick = () => { const t = total(); cleanState = 'clean'; draw(); later(() => { cleanState = 'done'; cleanState.freed = t; p.dataset.freed = t; draw(); }, 1600); };
+    } else if (cleanState === 'clean') {
+      p.innerHTML = `<div class="big-scan"><div class="spin"></div><b>${T('Убираем…')}</b><div class="muted">${T('Кэши удаляются сразу, файлы пользователя — в Корзину.')}</div></div>`;
+    } else {
+      p.innerHTML = `<div class="big-scan"><div style="font-size:54px">✨</div><h3 style="margin:0;font-size:24px">${T('Освобождено {0}', gb(+p.dataset.freed || total()))}</h3><div class="muted">${T('Приложения создадут нужные кэши заново.')}</div><button class="ui-btn" id="cAg">${T('Сканировать снова')}</button></div>`;
+      $('#cAg').onclick = () => { cleanState = 'idle'; draw(); };
+    }
+  };
+  draw();
+}
+function cleanJunk(p) {
+  let cur = 0;
+  tools(T('<b id="jTot"></b><button class="ui-btn pri" id="jGo">Очистить</button>'));
+  const draw = () => {
+    const g = junk[cur];
+    p.innerHTML = `<div class="split"><div class="l">${junk.map((x, i) => `<button class="${i === cur ? 'on' : ''}" data-i="${i}"><span>${x.c}</span><span>${gb(x.items.filter(t => t.on).reduce((a, t) => a + t.s, 0))}</span></button>`).join('')}</div>
+      <div class="list">${g.items.map((t, i) => `<label class="item" style="cursor:pointer"><input type="checkbox" class="chk" data-t="${i}" ${t.on ? 'checked' : ''}><span class="grow"><span class="ttl">${t.n}</span>${t.trash ? T('<div class="meta">уйдёт в Корзину — можно вернуть</div>') : ''}${g.c === T('Разработка') ? T('<div class="meta">по умолчанию выключено</div>') : ''}</span><b class="num">${gb(t.s)}</b></label>`).join('')}</div></div>`;
+    $$('.l button', p).forEach(b => b.onclick = () => { cur = +b.dataset.i; draw(); });
+    $$('[data-t]', p).forEach(c => c.onchange = () => { g.items[c.dataset.t].on = c.checked; draw(); });
+    $('#jTot').textContent = T('Выбрано {0}', gb(junk.flatMap(x => x.items).filter(t => t.on).reduce((a, t) => a + t.s, 0)));
+  };
+  $('#jGo').onclick = () => { const t = junk.flatMap(x => x.items).filter(i => i.on); if (!t.length) return toast(T('Ничего не выбрано')); const s = t.reduce((a, i) => a + i.s, 0); t.forEach(i => { i.s = 0; i.on = false; }); toast(`${T('Освобождено {0}', gb(s))}`); draw(); };
+  draw();
+}
+const big = [
+  {n: T('Отпуск 2023 (4K).mov'), path: T('Фильмы'), s: 18.4, age: 540}, {n: 'Windows 11.iso', path: T('Загрузки'), s: 6.2, age: 410},
+  {n: T('Резервная копия фото.zip'), path: T('Документы'), s: 12.8, age: 220}, {n: T('Курс по рисованию.mp4'), path: T('Загрузки'), s: 2.4, age: 90},
+  {n: T('Подкаст выпуск 112.wav'), path: T('Музыка'), s: .8, age: 30}, {n: 'Xcode_15.xip', path: T('Загрузки'), s: 7.1, age: 380}, {n: T('Презентация.key'), path: T('Рабочий стол'), s: .31, age: 12}];
+function cleanLarge(p) {
+  let min = 0, old = false;
+  tools(T('<div class="seg" id="lS"><button class="on" data-m="0">от 20 МБ</button><button data-m="1">от 1 ГБ</button><button data-m="5">от 5 ГБ</button></div><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="lO">не менялись год</label>'));
+  const draw = () => {
+    const rows = big.filter(f => f.s >= min && (!old || f.age >= 365)).sort((a, b) => b.s - a.s);
+    p.innerHTML = `<table class="t"><thead><tr><th></th><th>${T('Файл')}</th><th>${T('Папка')}</th><th class="num">${T('Изменён')}</th><th class="num">${T('Размер')}</th></tr></thead><tbody>${rows.map(f => `<tr><td><input type="checkbox" class="chk" data-n="${esc(f.n)}"></td><td>${esc(f.n)}</td><td class="muted">${f.path}</td><td class="num">${f.age >= 365 ? T('{0} г. назад', Math.floor(f.age / 365)) : f.age >= 30 ? T('{0} мес. назад', Math.floor(f.age / 30)) : T('{0} дн. назад', f.age)}</td><td class="num">${gb(f.s)}</td></tr>`).join('')}</tbody></table>
+      <div class="row" style="margin-top:12px"><button class="ui-btn red" id="lT">${T('В Корзину')}</button><span class="muted">${T('Крупные файлы не удаляются насовсем — их можно вернуть из Корзины.')}</span></div>`;
+    $('#lT').onclick = () => { const sel = $$('[data-n]:checked', p).map(c => c.dataset.n); if (!sel.length) return toast(T('Отметьте файлы галочками')); let s = 0; sel.forEach(n => { const i = big.findIndex(f => f.n === n); s += big[i].s; big.splice(i, 1); }); toast(`${T('{0} файл(ов), {1} — в Корзине', sel.length, gb(s))}`); draw(); };
+  };
+  $$('#lS button').forEach(b => b.onclick = () => { $$('#lS button').forEach(x => x.classList.toggle('on', x === b)); min = +b.dataset.m; draw(); });
+  $('#lO').onchange = e => { old = e.target.checked; draw(); };
+  draw();
+}
+const apps = [
+  {n: 'Zoom', s: .31, last: T('сегодня'), left: [[T('Настройки'), .001], [T('Кэш'), .24], [T('Поддержка приложения'), .41], [T('Журналы'), .02]]},
+  {n: 'Skype', s: .42, last: T('2 года назад'), left: [[T('Настройки'), .001], [T('Кэш'), .38], [T('Контейнер'), .9], [T('Сохранённое состояние'), .003]]},
+  {n: 'GarageBand Loops Helper', s: .08, last: T('никогда'), left: [[T('Кэш'), .02]]},
+  {n: 'VLC', s: .14, last: T('3 мес. назад'), left: [[T('Настройки'), .001], [T('Поддержка приложения'), .05]]},
+  {n: 'Steam', s: .46, last: T('1 год назад'), left: [[T('Поддержка приложения (игры)'), 22.4], [T('Кэш'), .6], [T('Журналы'), .03]]}];
+function cleanUninst(p) {
+  let cur = 1;
+  tools('');
+  const draw = () => {
+    const a = apps[cur];
+    p.innerHTML = apps.length ? `<div class="split"><div class="l">${apps.map((x, i) => `<button class="${i === cur ? 'on' : ''}" data-i="${i}"><span>${icon(x.n, i)}${x.n}</span></button>`).join('')}</div>
+      <div><div class="row" style="margin-bottom:10px"><div style="font-size:20px;font-weight:700">${icon(a.n, cur)}${a.n}</div><span class="muted">${T('запускалось: {0}', a.last)}</span></div>
+      <div class="list"><label class="item"><input type="checkbox" class="chk" checked disabled><span class="grow">${a.n}.app</span><b class="num">${gb(a.s)}</b></label>
+      ${a.left.map(([n, s], i) => `<label class="item"><input type="checkbox" class="chk" data-l="${i}" checked><span class="grow">${n}<div class="meta">~/Library/…</div></span><b class="num">${gb(s)}</b></label>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><button class="ui-btn red" id="uD">${T('Удалить {0}', a.n)}</button><span class="muted">${T('Приложения Apple в списке не показываются.')}</span></div></div></div>` : T('<p>Удалять больше нечего.</p>');
+    $$('.l button', p).forEach(b => b.onclick = () => { cur = +b.dataset.i; draw(); });
+    const d = $('#uD'); if (d) d.onclick = () => { const s = a.s + a.left.filter((_, i) => $(`[data-l="${i}"]`, p).checked).reduce((x, [, v]) => x + v, 0); apps.splice(cur, 1); cur = 0; toast(`${T('{0} удалён вместе со следами: {1} — в Корзине', a.n, gb(s))}`); draw(); };
+  };
+  draw();
+}
+function cleanMaint(p) {
+  tools('');
+  const tasks = [[T('Сбросить кэш DNS'), T('Если сайты не открываются после смены сети.')], [T('Освободить память'), T('Сбросить дисковый кэш из памяти (purge).')], [T('Переиндексировать Spotlight'), T('Если поиск не находит файлы. Нужен пароль.')], [T('Перестроить Launch Services'), T('Если в «Открыть с помощью» дубли.')], [T('Сбросить Quick Look'), T('Если не показываются превью.')]];
+  p.innerHTML = `<div class="list">${tasks.map(([n, d], i) => `<div class="item"><div class="grow"><div class="ttl">${n}</div><div class="meta">${d}</div></div><button class="ui-btn" data-i="${i}">${T('Выполнить')}</button></div>`).join('')}</div>`;
+  $$('[data-i]', p).forEach(b => b.onclick = () => { b.disabled = true; b.textContent = T('Выполняется…'); later(() => { b.textContent = T('Готово ✓'); }, 1100); });
+}
+
+/* ================= Disk ================= */
+const disk = {n: T('Домашняя папка'), kids: [
+  {n: 'Library', kids: [{n: 'Containers', kids: [{n: 'Docker', s: 38}, {n: 'Telegram', s: 5}, {n: T('Остальное'), s: 3}]}, {n: 'Application Support', kids: [{n: 'Steam', s: 22}, {n: 'Google', s: 9}, {n: 'Slack', s: 4}, {n: T('Остальное'), s: 6}]}, {n: 'Caches', kids: [{n: 'Chrome', s: 6}, {n: 'Xcode', s: 5}, {n: 'Spotify', s: 4}, {n: T('Остальное'), s: 3}]}, {n: 'Developer', kids: [{n: 'DerivedData', s: 14}, {n: 'iOS DeviceSupport', s: 9}]}]},
+  {n: T('Изображения'), kids: [{n: T('Медиатека Фото'), s: 88}, {n: T('Экспорт'), s: 8}]},
+  {n: T('Загрузки'), kids: [{n: T('Фильмы'), kids: [{n: T('Мультики для Маши'), s: 21}, {n: T('Лекции'), s: 13}]}, {n: T('Установщики'), s: 12}, {n: T('Архивы'), s: 9}, {n: T('Мелкие файлы'), s: 6}]},
+  {n: T('Документы'), kids: [{n: T('Работа'), kids: [{n: T('Отчёты'), s: 9}, {n: T('Презентации'), s: 13}]}, {n: T('Сканы'), s: 9}, {n: T('Школа'), s: 6}, {n: T('Налоги'), s: 3}, {n: T('Остальное'), s: 14}]},
+  {n: T('Фильмы'), kids: [{n: T('Отпуск 2023'), s: 19}, {n: T('Дни рождения'), s: 12}]},
+  {n: T('Музыка'), s: 24}, {n: T('Проекты'), kids: [{n: 'site', s: 6}, {n: 'moms-tool-toys', s: 4}]}, {n: T('Рабочий стол'), s: 8}]};
+(function prep(t, par, hue) { t.par = par; if (t.kids) { t.kids.forEach((k, i) => prep(k, t, hue ?? i)); t.s = t.kids.reduce((a, k) => a + k.s, 0); t.kids.sort((a, b) => b.s - a.s); } t.hue = hue; })(disk, null, null);
+disk.kids.forEach((k, i) => (function setHue(t) { t.hue = i; (t.kids || []).forEach(setHue); })(k));
+const HUES = [340, 212, 145, 30, 265, 190, 0, 55, 300];
+function arcPath(r0, r1, a0, a1) {
+  if (a1 - a0 > Math.PI * 2 - 1e-4) a1 = a0 + Math.PI * 2 - 1e-4;
+  const p = (r, a) => `${(200 + r * Math.cos(a)).toFixed(2)} ${(200 + r * Math.sin(a)).toFixed(2)}`, L = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${p(r0, a0)}L${p(r1, a0)}A${r1} ${r1} 0 ${L} 1 ${p(r1, a1)}L${p(r0, a1)}A${r0} ${r0} 0 ${L} 0 ${p(r0, a0)}Z`;
+}
+function diskMap(p) {
+  let cur = disk;
+  tools(T('<span class="muted" style="font-size:12px">412 ГБ · 118 340 файлов</span>'));
+  const RING = [[72, 118], [120, 158], [160, 192]];
+  const draw = () => {
+    const arcs = [];
+    (function walk(t, a0, a1, d) {
+      if (d > 2 || !t.kids) return; let a = a0;
+      t.kids.forEach(k => { const b = a + (a1 - a0) * k.s / t.s; if (b - a > .012) { arcs.push({k, d, a, b}); walk(k, a, b, d + 1); } a = b; });
+    })(cur, -Math.PI / 2, Math.PI * 1.5, 0);
+    const crumbs = []; for (let t = cur; t; t = t.par) crumbs.unshift(t);
+    p.innerHTML = `<div class="row" style="margin-bottom:6px;font-size:13px">${crumbs.map((t, i) => `<a href="#" data-c="${i}" style="text-decoration:none;${i === crumbs.length - 1 ? 'color:var(--ink);font-weight:600' : ''}">${esc(t.n)}</a>`).join(' <span class="muted">›</span> ')}</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:14px;align-items:start">
+      <svg viewBox="0 0 400 400" style="width:100%;max-width:400px;display:block;margin:auto">${arcs.map((x, i) => `<path d="${arcPath(RING[x.d][0], RING[x.d][1], x.a, x.b)}" fill="hsl(${HUES[x.k.hue % HUES.length]} ${68 - x.d * 8}% ${55 + x.d * 9}%)" stroke="var(--win)" stroke-width="1.5" data-a="${i}" style="cursor:${x.k.kids ? 'pointer' : 'default'}"><title>${esc(x.k.n)} — ${gb(x.k.s)}</title></path>`).join('')}
+        <circle cx="200" cy="200" r="68" fill="var(--side)" style="cursor:${cur.par ? 'pointer' : 'default'}" id="dC"/>
+        <text x="200" y="194" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--ink)" id="dN">${esc(cur.n.length > 16 ? cur.n.slice(0, 15) + '…' : cur.n)}</text>
+        <text x="200" y="214" text-anchor="middle" style="font-size:13px" id="dS">${gb(cur.s)}</text>${cur.par ? T('<text x="200" y="234" text-anchor="middle" style="font-size:10px">↑ наверх</text>') : ''}</svg>
+      <div class="list" style="gap:6px">${cur.kids.map(k => `<div style="font-size:12.5px;cursor:${k.kids ? 'pointer' : 'default'}" data-k="${esc(k.n)}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span><span class="dot" style="background:hsl(${HUES[k.hue % HUES.length]} 68% 55%)"></span> ${esc(k.n)}${k.kids ? ' ›' : ''}</span><b>${gb(k.s)}</b></div><div class="bar" style="height:5px;margin-top:3px"><i style="width:${k.s / cur.kids[0].s * 100}%;background:hsl(${HUES[k.hue % HUES.length]} 68% 55%)"></i></div></div>`).join('')}</div></div>`;
+    $$('path[data-a]', p).forEach(el => {
+      const x = arcs[el.dataset.a];
+      el.onclick = () => { if (x.k.kids) { cur = x.k; draw(); } };
+      el.onmouseenter = () => { $('#dN').textContent = x.k.n.length > 16 ? x.k.n.slice(0, 15) + '…' : x.k.n; $('#dS').textContent = gb(x.k.s); };
+      el.onmouseleave = () => { $('#dN').textContent = cur.n.length > 16 ? cur.n.slice(0, 15) + '…' : cur.n; $('#dS').textContent = gb(cur.s); };
+    });
+    $('#dC').onclick = () => { if (cur.par) { cur = cur.par; draw(); } };
+    $$('[data-c]', p).forEach(a => a.onclick = e => { e.preventDefault(); cur = crumbs[+a.dataset.c]; draw(); });
+    $$('[data-k]', p).forEach(el => el.onclick = () => { const k = cur.kids.find(x => x.n === el.dataset.k); if (k?.kids) { cur = k; draw(); } });
+  };
+  draw();
+}
+const dups = [
+  {n: 'IMG_2041.HEIC', s: 4.2, copies: [[T('Загрузки'), T('12 мая')], [T('Рабочий стол'), T('14 мая')], [T('Изображения/Экспорт'), T('2 июня')]]},
+  {n: T('Договор аренды.pdf'), s: 1.8, copies: [[T('Документы'), T('3 марта')], [T('Загрузки'), T('3 марта')]]},
+  {n: T('Выпускной.mp4'), s: 640, copies: [[T('Фильмы'), T('20 июня')], [T('Загрузки'), T('21 июня')]]},
+  {n: T('Рецепты бабушки.docx'), s: 1.1, copies: [[T('Документы'), T('1 янв.')], [T('Рабочий стол'), T('8 февр.')], [T('Документы/Старое'), T('1 янв.')]]}];
+dups.forEach(g => g.sel = g.copies.map(() => false));
+function diskDups(p) {
+  tools(T('<div class="seg" id="aS"><button data-m="new">Оставить самый новый</button><button data-m="old">Самый старый</button></div>'));
+  const draw = () => {
+    const free = dups.reduce((a, g) => a + g.sel.filter(Boolean).length * g.s, 0);
+    p.innerHTML = `<div class="list">${dups.map((g, gi) => `<div class="item" style="display:block"><div class="row"><span class="ic" style="width:30px;height:30px;background:${ICOL[gi]}">${g.n.split('.').pop().slice(0, 3).toUpperCase()}</span><b class="grow">${esc(g.n)}</b><span class="muted">${T('{0} копии · {1} каждая', g.copies.length, mb(g.s))}</span></div>
+      ${g.copies.map(([f, d], ci) => `<label class="row" style="padding:4px 0 0 40px;font-size:13px;cursor:pointer"><input type="checkbox" class="chk" data-g="${gi}" data-c="${ci}" ${g.sel[ci] ? 'checked' : ''}><span class="grow">~/${f}</span><span class="muted">${d}</span></label>`).join('')}</div>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><button class="ui-btn red" id="dT" ${free ? '' : 'disabled'}>${T('В Корзину · {0}', mb(free))}</button><span class="muted">${T('Одинаковыми считаются файлы с одинаковым содержимым (SHA-256), а не именем.')}</span></div>`;
+    $$('[data-g]', p).forEach(c => c.onchange = () => {
+      const g = dups[c.dataset.g];
+      if (c.checked && g.sel.filter(Boolean).length === g.copies.length - 1) { c.checked = false; return toast(T('Одна копия остаётся всегда — все отметить нельзя')); }
+      g.sel[c.dataset.c] = c.checked; draw();
+    });
+    $('#dT').onclick = () => { let n = 0; dups.forEach(g => { g.copies = g.copies.filter((_, i) => { if (g.sel[i]) n++; return !g.sel[i]; }); g.sel = g.copies.map(() => false); }); for (let i = dups.length - 1; i >= 0; i--) if (dups[i].copies.length < 2) dups.splice(i, 1); toast(`${TP('{0} копия перенесена в Корзину|{0} копии перенесены в Корзину|{0} копий перенесено в Корзину', n)}`); draw(); };
+  };
+  $$('#aS button').forEach(b => b.onclick = () => { dups.forEach(g => { const keep = b.dataset.m === 'new' ? g.copies.length - 1 : 0; g.sel = g.copies.map((_, i) => i !== keep); }); draw(); });
+  draw();
+}
+const vols = [
+  {n: 'Macintosh HD', kind: T('Встроенный'), fs: 'APFS', dev: 'SSD · Apple', cap: 494, used: 412, smart: T('Проверено'), boot: true},
+  {n: 'Samsung T7', kind: T('Внешний USB'), fs: 'exFAT', dev: 'SSD · Samsung', cap: 1000, used: 386, smart: T('Проверено')},
+  {n: 'Time Machine', kind: T('Внешний USB'), fs: 'APFS', dev: 'HDD · WD', cap: 2000, used: 1310, smart: T('Не поддерживается')},
+  {n: T('Установщик Zoom'), kind: T('Образ диска'), fs: 'HFS+', dev: '.dmg', cap: .3, used: .29}];
+function diskVols(p) {
+  tools('');
+  const draw = () => {
+    p.innerHTML = `<div class="list">${vols.map((v, i) => { const f = v.used / v.cap; return `<div class="item" style="display:block"><div class="row"><span style="font-size:24px">${v.kind === T('Образ диска') ? '💿' : v.boot ? '🖥️' : '💾'}</span><div class="grow"><div class="ttl">${v.n}</div><div class="meta">${v.kind} · ${v.fs} · ${v.dev}${v.smart ? ' · S.M.A.R.T.: ' + v.smart : ''}</div></div>
+      ${v.boot ? '' : `<button class="ui-btn" data-e="${i}">${T('⏏ Извлечь')}</button>`}</div>
+      <div class="bar" style="margin:8px 0 4px"><i style="width:${f * 100}%;background:${f > .85 ? 'var(--bad)' : 'var(--blue)'}"></i></div>
+      <div class="row muted" style="font-size:12px;justify-content:space-between"><span>${T('занято {0}', gb(v.used))}</span><span>${T('свободно {0}{1} из {2}', gb(v.cap - v.used), v.boot ? T(' (+ 14 ГБ, которые macOS может освободить)') : '', gb(v.cap))}</span></div></div>`; }).join('')}</div>`;
+    $$('[data-e]', p).forEach(b => b.onclick = () => { const v = vols.splice(b.dataset.e, 1)[0]; toast(`${T('«{0}» можно отключать', v.n)}`); draw(); });
+  };
+  draw();
+}
+
+/* ================= Privacy ================= */
+const perms = {
+  [K('Камера')]: [['zoom.us', true, T('3 марта')], ['Telegram', true, T('12 янв.')], ['Google Chrome', true, T('5 мая')], ['Skype', false, '2022']],
+  [K('Микрофон')]: [['zoom.us', true, T('3 марта')], ['Telegram', true, T('12 янв.')], ['Google Chrome', true, T('5 мая')], [T('Голосовые заметки'), true, T('1 июня')]],
+  [K('Запись экрана')]: [['zoom.us', true, T('3 марта')], ['Google Chrome', false, T('5 мая')], ['TeamViewer', true, '2021']],
+  [K('Полный доступ к диску')]: [['Cleaner', true, T('вчера')], ['Privacy', true, T('сегодня')], [T('Терминал'), true, '2023']],
+  [K('Универсальный доступ')]: [['Clip', true, T('вчера')], ['Grammarly', true, '2023']],
+  [K('Фото')]: [['Telegram', true, T('12 янв.')], ['Pixelmator Pro', true, T('9 апр.')]],
+  [K('Контакты')]: [['Telegram', false, T('12 янв.')]],
+  [K('Автоматизация')]: [['Perf → System Events', true, T('вчера')]]};
+function privPerms(p) {
+  let cur = K('Камера');
+  tools('');
+  const draw = () => {
+    const sum = k => perms[k].filter(x => x[1]).length;
+    p.innerHTML = `<div class="cards" style="margin-bottom:12px">${[K('Камера'), K('Микрофон'), K('Запись экрана'), K('Полный доступ к диску')].map(k => `<div class="card"><div class="k">${T(k)}</div><div class="v">${sum(k)}</div><div class="s">${T('приложений с доступом')}</div></div>`).join('')}</div>
+      <div class="split" style="height:auto"><div class="l">${Object.keys(perms).map(k => `<button class="${k === cur ? 'on' : ''}" data-k="${k}"><span>${T(k)}</span><span>${perms[k].length}</span></button>`).join('')}</div>
+      <div class="list">${perms[cur].length ? perms[cur].map(([n, ok, d], i) => `<div class="item">${icon(n)}<div class="grow"><div class="ttl">${n}</div><div class="meta">${ok ? T('Разрешено') : T('Запрещено')} · ${d}</div></div><span class="pill ${ok ? 'ok' : 'bad'}" style="font-size:12px;padding:3px 9px">${ok ? T('да') : T('нет')}</span><button class="ui-btn" data-r="${i}">${T('Сбросить')}</button></div>`).join('') : T('<p class="muted">Ни одно приложение не просило доступ.</p>')}</div></div>`;
+    $$('[data-k]', p).forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+    $$('[data-r]', p).forEach(b => b.onclick = () => {
+      if (b.dataset.sure) { const [n] = perms[cur].splice(b.dataset.r, 1)[0]; toast(`${T('Разрешение сброшено — {0} спросит снова', n)}`); draw(); }
+      else { b.dataset.sure = 1; b.textContent = T('Точно сбросить?'); b.classList.add('red'); }
+    });
+  };
+  draw();
+}
+const sensors = {cam: false, mic: false, log: [{t: T('сегодня 09:31'), e: T('Камера и микрофон включены · zoom.us')}, {t: T('сегодня 10:12'), e: T('Камера и микрофон выключены')}]};
+function privNow(p) {
+  tools(T('<span class="muted" style="font-size:12px">проверка каждые 2 с</span>'));
+  const card = (on, name, dev, emo) => `<div class="card" style="text-align:center;padding:20px;${on ? 'background:color-mix(in srgb,var(--ok) 14%,var(--side))' : ''}"><div style="font-size:38px">${emo}</div><div style="font-size:18px;font-weight:700">${name}</div><div class="pill ${on ? 'ok' : ''}" style="margin:8px 0;${on ? '' : 'background:var(--track);color:var(--muted)'}">${on ? T('Включена сейчас') : T('Выключена')}</div><div class="s">${dev}</div></div>`;
+  const draw = () => {
+    p.innerHTML = `<div class="cards" style="grid-template-columns:1fr 1fr;margin-bottom:14px">${card(sensors.cam, T('Камера'), T('Камера FaceTime HD'), '📷')}${card(sensors.mic, T('Микрофон'), T('Микрофон MacBook Pro'), '🎙️').replace(T('Включена'), T('Включён')).replace(T('Выключена'), T('Выключен'))}</div>
+      <div class="row" style="margin-bottom:14px"><button class="ui-btn pri" id="sCall">${sensors.cam ? T('Завершить звонок') : T('Начать видеозвонок')}</button><button class="ui-btn" id="sMic">${sensors.mic && !sensors.cam ? T('Выключить диктовку') : T('Включить только микрофон')}</button></div>
+      <div style="font-weight:600;margin-bottom:6px">${T('Журнал за 7 дней')}</div>
+      <div class="list">${[...sensors.log].reverse().map(l => `<div class="item" style="padding:7px 10px"><span class="grow">${esc(l.e)}</span><span class="muted">${l.t}</span></div>`).join('')}</div>`;
+    $('#sCall').onclick = () => { const on = !sensors.cam; later(() => { sensors.cam = sensors.mic = on; sensors.log.push({t: T('сегодня {0}', hhmm()), e: on ? T('Камера и микрофон включены') : T('Камера и микрофон выключены')}); draw(); }, 600); toast(on ? T('Звонок начался — Privacy заметит в течение 2 с') : T('Звонок завершён')); };
+    $('#sMic').onclick = () => { if (sensors.cam) return toast(T('Сначала завершите звонок')); sensors.mic = !sensors.mic; sensors.log.push({t: T('сегодня {0}', hhmm()), e: sensors.mic ? T('Микрофон включён') : T('Микрофон выключен')}); draw(); };
+  };
+  draw();
+}
+const browsers = [
+  {n: 'Safari', h: .21, c: .05, k: .38}, {n: 'Google Chrome', h: .34, c: .11, k: .74, open: true}, {n: 'Firefox', h: .12, c: .03, k: .19, ff: true}, {n: T('Яндекс Браузер'), h: .09, c: .04, k: .21}];
+function privBrowsers(p) {
+  tools('');
+  const draw = () => {
+    p.innerHTML = `<div class="list">${browsers.map((b, i) => `<div class="item" style="display:block"><div class="row">${icon(b.n, i)}<b class="grow">${b.n}</b>${b.open ? T('<span class="pill warn" style="font-size:12px;padding:3px 9px">открыт — закройте, чтобы чистить</span>') : ''}</div>
+      <div class="row" style="margin-top:8px;padding-left:28px">${[['h', T('История'), !b.ff], ['c', 'Cookies', true], ['k', T('Кэш'), true]].map(([key, t, can]) => `<button class="ui-btn" data-b="${i}" data-x="${key}" ${b.open || !can || !b[key] ? 'disabled' : ''} title="${!can ? T('История Firefox лежит вместе с закладками — очистите её в самом Firefox') : ''}">${t} · ${b[key] ? mb(b[key] * 1024) : T('пусто')}</button>`).join('')}
+      ${b.open ? `<button class="ui-btn pri" data-q="${i}">${T('Закрыть {0}', b.n)}</button>` : ''}</div></div>`).join('')}</div>
+      <p class="muted" style="font-size:12px">${T('История и cookies уходят в Корзину, кэш удаляется сразу. Пароли, закладки и автозаполнение не трогаются никогда.')}</p>`;
+    $$('[data-x]', p).forEach(btn => btn.onclick = () => { const b = browsers[btn.dataset.b], k = btn.dataset.x; b[k] = 0; toast(`${T('{0}: {1} очищен{2}', b.n, k === 'h' ? T('история') : k === 'c' ? 'cookies' : T('кэш'), k === 'h' ? T('а') : k === 'c' ? T('ы') : '')}`); draw(); });
+    $$('[data-q]', p).forEach(btn => btn.onclick = () => { browsers[btn.dataset.q].open = false; draw(); });
+  };
+  draw();
+}
+const nets = [[T('Дом_5G'), true], [T('Дом'), false], [T('Дача_Ростелеком'), false], ['Cafe_Free_WiFi', false], ['Airport Free WiFi', false], [T('iPhone Маши'), false]];
+function privWifi(p) {
+  tools('');
+  const draw = () => {
+    p.innerHTML = `<div class="list">${nets.map(([n, cur], i) => `<div class="item"><span style="font-size:18px">📶</span><div class="grow"><div class="ttl">${esc(n)}</div>${cur ? T('<div class="meta">подключено сейчас</div>') : ''}</div>${cur ? T('<span class="pill ok" style="font-size:12px;padding:3px 9px">текущая</span>') : `<button class="ui-btn" data-i="${i}">${T('Забыть')}</button>`}</div>`).join('')}</div>
+      <p class="muted" style="font-size:12px">${T('Чтобы Mac не подключался к старым открытым сетям сам — забудьте их. Нужен пароль администратора.')}</p>`;
+    $$('[data-i]', p).forEach(b => b.onclick = () => { const [n] = nets.splice(b.dataset.i, 1)[0]; toast(`${T('Сеть «{0}» забыта', n)}`); draw(); });
+  };
+  draw();
+}
+
+/* ================= Battery ================= */
+const bat = {pct: 76, plug: false};
+function batMain(p) {
+  tools('<button class="ui-btn" id="bPlug"></button>');
+  const draw = () => {
+    const c = 2 * Math.PI * 70, col = bat.pct < 20 ? 'var(--bad)' : bat.plug ? 'var(--ok)' : 'var(--blue)';
+    const mins = bat.plug ? Math.round((100 - bat.pct) * 1.3) : Math.round(bat.pct * 4.1);
+    $('#bPlug').textContent = bat.plug ? T('Отключить зарядку') : T('Подключить зарядку');
+    p.innerHTML = `<div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center" class="bgrid">
+      <svg viewBox="0 0 180 180" style="width:180px;display:block;margin:auto"><circle cx="90" cy="90" r="70" fill="none" stroke="var(--track)" stroke-width="16"/><circle cx="90" cy="90" r="70" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${c * bat.pct / 100} ${c}" transform="rotate(-90 90 90)" style="transition:stroke-dasharray .6s"/>
+      <text x="90" y="92" text-anchor="middle" style="font-size:36px;font-weight:700;fill:var(--ink)">${bat.pct}%</text><text x="90" y="116" text-anchor="middle" style="font-size:12px">${bat.plug ? (bat.pct >= 80 ? T('на паузе (предел 80 %)') : T('заряжается')) : T('от батареи')}</text></svg>
+      <div><div style="font-size:15px;margin-bottom:10px">${bat.plug ? (bat.pct >= 80 ? T('Зарядка на паузе — так батарея проживёт дольше') : `${T('До полной зарядки ≈ {0} ч {1} мин', Math.floor(mins / 60), mins % 60)}`) : `${T('Хватит примерно на {0} ч {1} мин', Math.floor(mins / 60), mins % 60)}`}</div>
+      <div class="cards"><div class="card"><div class="k">${T('Здоровье')}</div><div class="v">91 %</div><div class="s">${T('4 812 из 5 288 мА·ч · хорошее')}</div></div><div class="card"><div class="k">${T('Циклы')}</div><div class="v">312</div><div class="s">${T('из расчётных 1000')}</div></div>
+      <div class="card"><div class="k">${T('Температура')}</div><div class="v">${bat.plug ? 33 : 30} °C</div><div class="s">${T('норма')}</div></div><div class="card"><div class="k">${bat.plug ? T('Заряд') : T('Расход')}</div><div class="v">${T('{0} Вт', bat.plug && bat.pct < 80 ? '+41' : bat.plug ? '+0' : '−8,4')}</div><div class="s">${bat.plug ? T('адаптер USB-C 67 Вт') : T('Mac целиком: 9,1 Вт')}</div></div></div></div></div>
+      <div class="item" style="margin-top:14px"><span class="grow">${T('Состояние по мнению macOS:')} <b>${T('Нормальное')}</b></span><span class="muted">${T('В строке меню: {0} {1}%', bat.plug ? '⚡' : '🔋', bat.pct)}</span></div>`;
+  };
+  $('#bPlug').onclick = () => { bat.plug = !bat.plug; draw(); };
+  draw();
+  every(() => { if (bat.plug ? bat.pct < 80 : bat.pct > 8) { bat.pct += bat.plug ? 1 : -1; draw(); } }, 900);
+}
+function batHistory(p) {
+  let range = 'day';
+  tools(T('<div class="seg" id="bR"><button data-r="day" class="on">24 часа</button><button data-r="week">7 дней</button></div>'));
+  const draw = () => {
+    const N = range === 'day' ? 96 : 168; let v = range === 'day' ? 62 : 80; const pts = [];
+    for (let i = 0; i < N; i++) { const h = range === 'day' ? i / 4 : (i % 24); const chg = (h >= 22 || h < 7) || (h > 13 && h < 14.5); v = chg ? Math.min(range === 'day' ? 80 : 100, v + rnd(2, 6)) : Math.max(9, v - rnd(.5, 3.2)); pts.push((h > 3 && h < 5 && range === 'day') ? null : v); }
+    const d = pts.map((y, i) => y == null ? '' : `${pts[i - 1] == null ? 'M' : 'L'}${(i * 600 / (N - 1)).toFixed(1)} ${(195 - y * 1.85).toFixed(1)}`).join('');
+    p.innerHTML = `<svg viewBox="0 0 600 200" preserveAspectRatio="none" style="width:100%;height:200px;background:var(--side);border-radius:10px;display:block"><line x1="0" x2="600" y1="102.5" y2="102.5" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(--ok)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="row muted" style="font-size:12px;justify-content:space-between;margin:4px 0 12px">${range === 'day' ? T('<span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>сейчас</span>') : [T('пн'), T('вт'), T('ср'), T('чт'), T('пт'), T('сб'), T('вс')].map(x => `<span>${x}</span>`).join('')}</div>
+      <table class="t"><thead><tr><th>${T('День')}</th><th class="num">${T('От батареи')}</th><th class="num">${T('Израсходовано')}</th><th class="num">${T('Заряд')}</th><th class="num">${T('Циклов')}</th></tr></thead><tbody>
+      <tr><td>${T('сегодня')}</td><td class="num">${T('5 ч 40 мин')}</td><td class="num">94 %</td><td class="num">12–80 %</td><td class="num">+0,9</td></tr><tr><td>${T('вчера')}</td><td class="num">${T('7 ч 05 мин')}</td><td class="num">121 %</td><td class="num">9–80 %</td><td class="num">+1,2</td></tr><tr><td>${T('пн')}</td><td class="num">${T('3 ч 10 мин')}</td><td class="num">48 %</td><td class="num">31–80 %</td><td class="num">+0,5</td></tr></tbody></table>
+      ${range === 'day' ? T('<p class="muted" style="font-size:12px">Разрыв ночью — Mac спал, записей не было.</p>') : ''}`;
+  };
+  $$('#bR button').forEach(b => b.onclick = () => { $$('#bR button').forEach(x => x.classList.toggle('on', x === b)); range = b.dataset.r; draw(); });
+  draw();
+}
+const energy = [['Google Chrome', 38], ['zoom.us', 21], ['Xcode', 18], ['WindowServer', 9], ['Spotify', 6], ['Telegram', 3.1], ['Finder', .8]];
+function batApps(p) {
+  tools(T('<span class="muted" style="font-size:12px">«энергопотребление» — оценка macOS, не ватты</span>'));
+  const draw = () => {
+    const rows = energy.map(([n, v]) => [n, v * rnd(.7, 1.3)]).sort((a, b) => b[1] - a[1]), m = rows[0][1];
+    p.innerHTML = `<div class="list">${rows.map(([n, v]) => `<div class="item" style="padding:8px 12px">${icon(n)}<span style="width:130px">${n}</span><div class="bar grow"><i style="width:${v / m * 100}%;background:${v / m > .6 ? 'var(--warn)' : 'var(--blue)'}"></i></div><b class="num" style="width:44px">${fmt(v, 1)}</b></div>`).join('')}</div>
+      <p class="muted" style="font-size:12px">${T('Helper-процессы складываются в своё приложение: у Chrome это два десятка процессов.')}</p>`;
+  };
+  draw(); every(draw, 3000);
+}
+function batDevices(p) {
+  tools('');
+  const dev = [['🖱️', 'Magic Mouse', [['', 64]]], ['⌨️', 'Magic Keyboard', [['', 88]]], ['🎧', 'AirPods Pro', [[T('Левый'), 72], [T('Правый'), 70], [T('Футляр'), 35]]], ['🎧', 'Sony WH-1000XM4', [['', 40]], T('отключены · вчера в 22:10')]];
+  p.innerHTML = `<div class="list">${dev.map(([e, n, parts, off]) => `<div class="item" style="${off ? 'opacity:.6' : ''}"><span style="font-size:26px">${e}</span><div class="grow"><div class="ttl">${n}</div>${off ? `<div class="meta">${off}</div>` : ''}
+    <div class="row" style="margin-top:6px">${parts.map(([l, v]) => `<div style="min-width:90px"><div class="meta">${l || T('заряд')} · <b style="color:var(--ink)">${v}%</b></div><div class="bar" style="height:6px"><i style="width:${v}%;background:${v < 20 ? 'var(--bad)' : 'var(--ok)'}"></i></div></div>`).join('')}</div></div></div>`).join('')}</div>`;
+}
+
+/* ================= Clip ================= */
+let clips = [
+  {k: 'link', t: 'https://www.gosuslugi.ru/help/faq', app: 'Safari', ago: T('2 мин')},
+  {k: 'text', t: T('Встреча с учительницей в четверг в 17:30, кабинет 214'), app: 'Telegram', ago: T('15 мин'), pin: true},
+  {k: 'image', t: T('Снимок экрана 2024-11-26 в 14.02.png'), app: T('Снимок экрана'), ago: T('1 ч')},
+  {k: 'text', t: T('Молоко, хлеб, яйца, сыр, яблоки для Маши'), app: T('Заметки'), ago: T('3 ч')},
+  {k: 'file', t: T('Договор аренды.pdf'), app: 'Finder', ago: T('вчера')},
+  {k: 'text', t: T('ИНН 7707083893'), app: T('Почта'), ago: T('вчера')},
+  {k: 'link', t: T('https://maps.apple.com/?q=Поликлиника+№3'), app: T('Карты'), ago: T('2 дня')}];
+const KI = {text: '📝', link: '🔗', image: '🖼️', file: '📄'};
+function clipHistory(p) {
+  let f = 'all', q = '', sel = 0;
+  tools(T('<input class="search" id="cq" placeholder="Поиск">'));
+  const draw = () => {
+    const rows = clips.filter(c => (f === 'all' || (f === 'pin' ? c.pin : c.k === f)) && c.t.toLowerCase().includes(q));
+    sel = Math.min(sel, Math.max(0, rows.length - 1)); const s = rows[sel];
+    p.innerHTML = `<div class="row" style="margin-bottom:10px"><input class="search grow" id="cIn" placeholder="${T('Напишите что-нибудь и нажмите «Скопировать»')}" style="width:auto"><button class="ui-btn pri" id="cCp">${T('⌘C Скопировать')}</button><button class="ui-btn" id="cPw">${T('Скопировать пароль из 1Password')}</button></div>
+      <div class="seg" id="cf" style="margin-bottom:10px">${[['all', T('Всё')], ['text', T('Текст')], ['link', T('Ссылки')], ['image', T('Картинки')], ['file', T('Файлы')], ['pin', T('Закреплённые')]].map(([k, t]) => `<button data-f="${k}" class="${k === f ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div class="split" style="height:auto;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)"><div class="l" style="flex-direction:column;max-height:300px">${rows.map((c, i) => `<button class="${i === sel ? 'on' : ''}" data-i="${i}" style="justify-content:flex-start"><span>${KI[c.k]}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.pin ? '📌 ' : ''}${esc(c.t)}</span><span style="opacity:.6;font-size:11px">${c.ago}</span></button>`).join('') || T('<p class="muted">Ничего не найдено</p>')}</div>
+      <div class="item" style="display:block;align-self:start">${s ? `<div class="meta">${T('{0} из «{1}» · {2} назад', KI[s.k], esc(s.app), s.ago)}</div><div style="margin:8px 0 12px;word-break:break-word;font-size:14px">${esc(s.t)}</div>
+        <div class="row"><button class="ui-btn pri" id="cA">${T('Скопировать')}</button><button class="ui-btn" id="cP">${s.pin ? T('Открепить') : T('Закрепить')}</button><button class="ui-btn" id="cD">${T('Удалить')}</button></div>` : T('<span class="muted">Выберите запись</span>')}</div></div>`;
+    $$('#cf button').forEach(b => b.onclick = () => { f = b.dataset.f; sel = 0; draw(); });
+    $$('.l button', p).forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(); });
+    $$('.l button', p).forEach(b => b.ondblclick = () => toast(T('Скопировано — вставляйте ⌘V')));
+    if (s) { $('#cA').onclick = () => toast(T('Скопировано — вставляйте ⌘V')); $('#cP').onclick = () => { s.pin = !s.pin; draw(); }; $('#cD').onclick = () => { clips.splice(clips.indexOf(s), 1); draw(); }; }
+    const add = () => { const v = $('#cIn').value.trim(); if (!v) return toast(T('Сначала напишите что-нибудь')); clips = clips.filter(c => c.t !== v); clips.unshift({k: /^https?:\/\//.test(v) ? 'link' : 'text', t: v, app: T('Эта страница'), ago: T('только что')}); f = 'all'; q = ''; $('#cq').value = ''; sel = 0; draw(); toast(T('Clip запомнил — запись наверху')); };
+    $('#cCp').onclick = add; $('#cIn').onkeydown = e => { if (e.key === 'Enter') add(); };
+    $('#cPw').onclick = () => toast(T('Clip это не записал: пароли из менеджеров паролей не сохраняются'));
+  };
+  $('#cq').oninput = e => { q = e.target.value.toLowerCase(); sel = 0; draw(); };
+  draw();
+}
+let qpOpen = false, qpSel = 0, clipKeyHandler = null;
+function clipPanel(p) {
+  tools(T('<button class="ui-btn pri" id="qpBtn">⇧⌘V — открыть панель</button>'));
+  p.innerHTML = `<div style="position:relative;min-height:330px">
+    <div class="muted" style="font-size:12px;margin-bottom:6px">${T('Заметки — «Список дел»')}</div>
+    <div class="ed" id="ed">${T('Не забыть:')}<br>• <span class="muted" id="caret">|</span></div>
+    <p class="muted" style="font-size:12.5px;margin-top:12px">${T('Нажмите ⇧⌘V (или кнопку вверху). Стрелки ↑/↓ — выбрать, ↩ — вставить, ⌘1…⌘9 — сразу нужная запись, Esc — закрыть.')}</p>
+    <div class="qp" id="qp" style="display:none;left:40px;top:84px"></div></div>`;
+  const draw = () => {
+    const qp = $('#qp'); if (!qp) return;
+    qp.style.display = qpOpen ? 'block' : 'none';
+    qp.innerHTML = `<input class="search" style="width:100%;margin-bottom:6px" placeholder="${T('Поиск')}" id="qpq">` + clips.slice(0, 9).map((c, i) => `<div class="q ${i === qpSel ? 'on' : ''}" data-i="${i}">${KI[c.k]}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.t)}</span><kbd>⌘${i + 1}</kbd></div>`).join('');
+    $$('.q', qp).forEach(el => el.onclick = () => paste(+el.dataset.i));
+    if (qpOpen) $('#qpq').focus();
+  };
+  const paste = i => { const c = clips[i]; $('#caret').insertAdjacentHTML('beforebegin', esc(c.t) + '<br>• '); qpOpen = false; draw(); toast(T('Вставлено из истории')); };
+  const open = () => { qpOpen = true; qpSel = 0; draw(); };
+  $('#qpBtn').onclick = open;
+  clipKeyHandler = e => {
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'v') { e.preventDefault(); open(); return; }
+    if (!qpOpen) return;
+    const n = Math.min(9, clips.length);
+    if (e.key === 'ArrowDown') { qpSel = (qpSel + 1) % n; draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { qpSel = (qpSel + n - 1) % n; draw(); e.preventDefault(); }
+    else if (e.key === 'Enter') { paste(qpSel); e.preventDefault(); }
+    else if (e.key === 'Escape') { qpOpen = false; draw(); }
+    else if ((e.metaKey || e.ctrlKey) && /^[1-9]$/.test(e.key) && +e.key <= n) { paste(+e.key - 1); e.preventDefault(); }
+  };
+  qpOpen = false; draw();
+}
+function clipSettings(p) {
+  tools('');
+  const s = [[T('Хранить записей'), '300'], [T('Хранить дней'), T('30 (закреплённые — всегда)')]];
+  const t = [[T('Быстрая панель ⇧⌘V'), true], [T('Вставлять сразу после выбора'), false, T('нужен «Универсальный доступ»')], [T('Показывать значок в Dock'), true, T('выключите — Clip останется только в строке меню')], [T('Запускать при входе'), true], [T('Пауза записи'), false]];
+  p.innerHTML = `<div class="list">${s.map(([a, b]) => `<div class="item"><span class="grow">${a}</span><b>${b}</b></div>`).join('')}${t.map(([a, on, m]) => `<label class="item" style="cursor:pointer"><span class="grow">${a}${m ? `<div class="meta">${m}</div>` : ''}</span><input type="checkbox" class="switch" ${on ? 'checked' : ''}></label>`).join('')}
+    <div class="item" style="display:block"><div class="ttl" style="margin-bottom:6px">${T('Не записывать из приложений')}</div><div class="row">${[T('Связка ключей'), T('Пароли'), '1Password', 'Bitwarden', 'KeePassXC'].map(x => `<span class="pill" style="background:var(--chip);color:var(--ink2);font-weight:500">${x}</span>`).join('')}</div></div>
+    <div class="item"><span class="grow">${T('История хранится только на этом Mac, в сеть ничего не уходит.')}</span><button class="ui-btn red" onclick="${T('toast(\'История очищена (в демо — понарошку)\')')}">${T('Очистить историю…')}</button></div></div>`;
+}
+
+/* ================= Help ================= */
+const helpRep = {serial: false, findings: [
+  {id: 'disk', lvl: 'warn', t: T('Мало места на диске (18,4 ГБ)'), a: T('Стоит освободить место: Корзина, Загрузки, старые видео.'), fix: T('Освободили 12 ГБ')},
+  {id: 'up', lvl: 'warn', t: T('Mac не перезагружали 12 дней'), a: T('Перезагрузка раз в неделю помогает, если Mac стал медленнее.'), fix: T('Mac перезагружен')},
+  {id: 'crash', lvl: 'warn', t: T('«Safari» часто вылетает (3 раза за неделю)'), a: T('Обновите это приложение или переустановите его.'), fix: T('Safari обновлён')},
+  {id: 'upd', lvl: 'warn', t: T('Есть обновления: macOS Sequoia 15.7'), a: T('Установите их в «Системные настройки → Основные → Обновление ПО».'), fix: T('Обновления установлены')}]};
+function helpVerdict() {
+  const f = helpRep.findings, bad = f.some(x => x.lvl === 'bad');
+  return f.length === 0 ? ['ok', T('Всё в порядке'), T('Mac в хорошей форме. Если что-то всё равно не так — позовите помощника.')]
+    : bad ? ['bad', T('Нужна помощь'), T('Лучше показать этот отчёт помощнику:')] : ['warn', T('Есть на что посмотреть'), T('Ничего страшного, но кое-что стоит сделать:')];
+}
+function helpText() {
+  const [, h] = helpVerdict(), mark = {ok: '✅', warn: '⚠️', bad: '❗'};
+  const up = helpRep.findings.some(x => x.id === 'up') ? T('12 дней 3 ч') : T('4 мин');
+  const free = helpRep.findings.some(x => x.id === 'disk') ? T('18,4 ГБ из 245 ГБ (8 %)') : T('30,4 ГБ из 245 ГБ (12 %)');
+  return [`${T('Отчёт Help — {0}, {1}', new Date().toLocaleDateString(LOCALE, {day: 'numeric', month: 'long'}), hhmm())}`, T('Компьютер: MacBook Air — Мама'), '',
+    `${helpRep.findings.length ? '⚠️' : '✅'} ${h}`, ...helpRep.findings.map(x => `${mark[x.lvl]} ${x.t}. ${x.a}`), '',
+    'Mac: MacBook Air (13-inch, M2, 2022) (Mac14,2)', T('Процессор: Apple M2 · Память: 8 ГБ'), ...(helpRep.serial ? [T('Серийный номер: C02XK1ABJG5J')] : []),
+    T('Система: macOS 15.6 Sequoia (24G84)'), `${T('Работает без перезагрузки: {0}', up)}`, `${T('Диск: свободно {0}', free)}`, T('Память: нагрузка нормальная'),
+    T('Батарея: 76 %, от батареи; здоровье 88 %, 312 циклов'), T('Сеть: Wi-Fi, интернет есть; адрес 192.168.1.23'), '',
+    T('Больше всего грузят процессор:'), T('  1. Google Chrome — 46 % ЦП, 2,3 ГБ'), T('  2. Zoom — 8 % ЦП, 520 МБ'), '',
+    helpRep.findings.some(x => x.id === 'crash') ? T('Сбои за 7 дней:\n  Safari — вылетало: 3 раза, последний сегодня') : T('Сбоев приложений за 7 дней: нет')].join('\n');
+}
+function helpReport(p) {
+  tools(T('<button class="ui-btn" id="hRef">Обновить</button>'));
+  const draw = () => {
+    const [lvl, h, sub] = helpVerdict(), col = {ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)'}[lvl];
+    const light = ['bad', 'warn', 'ok'].map(l => `<i style="display:block;width:13px;height:13px;border-radius:50%;margin:3px 0;background:${l === lvl ? col : 'rgba(128,128,128,.3)'};${l === lvl ? `box-shadow:0 0 8px ${col}` : ''}"></i>`).join('');
+    p.innerHTML = `<div class="card" style="border:1px solid color-mix(in srgb,${col} 40%,transparent);background:color-mix(in srgb,${col} 9%,var(--side));margin-bottom:12px">
+      <div class="row" style="gap:14px;flex-wrap:nowrap"><span style="background:#222;border-radius:9px;padding:4px 6px">${light}</span><div><div style="font-size:22px;font-weight:700;letter-spacing:-.02em">${h}</div><div class="muted">${sub}</div></div></div>
+      ${helpRep.findings.length ? `<div class="list" style="margin-top:10px">${helpRep.findings.map((f, i) => `<div class="item" style="background:var(--win)"><span style="color:var(--warn)">⚠️</span><div class="grow"><div class="ttl">${f.t}</div><div class="meta">${f.a}</div></div><button class="ui-btn" data-f="${i}">${T('Сделано')}</button></div>`).join('')}</div>` : ''}</div>
+      <div class="row" style="margin-bottom:8px"><button class="ui-btn pri" id="hCopy">${T('Скопировать отчёт')}</button><button class="ui-btn" id="hSave">${T('Сохранить на Рабочий стол')}</button><button class="ui-btn" id="hSend">${T('Отправить…')}</button>
+      <label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="hSer" ${helpRep.serial ? 'checked' : ''}>${T('добавить серийный номер')}</label></div>
+      <div class="cards" style="margin-bottom:12px"><div class="card"><div class="k">Mac</div><div class="v" style="font-size:17px">MacBook Air M2</div><div class="s">${T('память 8 ГБ')}</div></div>
+      <div class="card"><div class="k">${T('Система')}</div><div class="v" style="font-size:17px">macOS 15.6</div><div class="s">Sequoia</div></div>
+      <div class="card"><div class="k">${T('Диск')}</div><div class="v" style="font-size:17px">${T('{0} ГБ', helpRep.findings.some(x => x.id === 'disk') ? '18,4' : '30,4')}</div><div class="s">${T('свободно из 245 ГБ')}</div></div>
+      <div class="card"><div class="k">${T('Батарея')}</div><div class="v" style="font-size:17px">76 %</div><div class="s">${T('здоровье 88 %')}</div></div></div>
+      <div class="k muted" style="font-size:12px;margin-bottom:4px">${T('Так отчёт увидит помощник:')}</div>
+      <pre style="background:var(--side);border-radius:10px;padding:10px 12px;font-size:12px;white-space:pre-wrap;margin:0">${esc(helpText())}</pre>`;
+    $$('[data-f]', p).forEach(b => b.onclick = () => { const f = helpRep.findings.splice(+b.dataset.f, 1)[0]; toast(T('{0} (в демо — понарошку)', f.fix)); draw(); });
+    $('#hCopy').onclick = () => toast(T('Отчёт скопирован — вставьте его в сообщение (⌘V)'));
+    $('#hSave').onclick = () => toast(T('Сохранено на Рабочий стол: «Отчёт о Mac.txt»'));
+    $('#hSend').onclick = () => toast(T('Откроется меню «Поделиться»: Сообщения, Почта, Telegram…'));
+    $('#hSer').onchange = e => { helpRep.serial = e.target.checked; draw(); };
+  };
+  $('#hRef').onclick = () => { toast(T('Mac проверен заново')); draw(); };
+  draw();
+}
+const helpPeople = [{n: T('Маша'), c: '+7 999 123-45-67 · @masha_k', tg: true}, {n: T('Дима'), c: 'dima@example.com', tg: false}];
+function helpCall(p) {
+  tools(T('<button class="ui-btn" id="hAdd">+ Помощник</button>'));
+  let adding = false;
+  const draw = () => {
+    p.innerHTML = (adding ? `<div class="item" style="margin-bottom:10px;flex-wrap:wrap"><input class="search" id="hN" placeholder="${T('Имя, например Лена')}" style="width:160px"><input class="search" id="hP" placeholder="${T('Телефон или e-mail')}" style="width:170px"><button class="ui-btn pri" id="hOk">${T('Добавить')}</button><button class="ui-btn" id="hNo">${T('Отмена')}</button></div>` : '')
+      + `<div class="list">${helpPeople.map((h, i) => `<div class="item" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row" style="flex-wrap:nowrap">
+        <span style="width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;background:linear-gradient(135deg,#33c7ff,#126bed)">${esc(h.n[0])}</span>
+        <div class="grow"><div class="ttl" style="font-size:16px">${esc(h.n)}</div><div class="meta">${esc(h.c)}</div></div></div>
+        <div class="row"><button class="ui-btn pri" data-a="video" data-i="${i}">${T('📹 Видеозвонок FaceTime')}</button><button class="ui-btn" data-a="audio" data-i="${i}">${T('📞 Аудиозвонок')}</button><button class="ui-btn" data-a="msg" data-i="${i}">${T('💬 Написать')}</button>${h.tg ? `<button class="ui-btn" data-a="tg" data-i="${i}">✈️ Telegram</button>` : ''}<button class="ui-btn" data-a="rep" data-i="${i}">${T('📄 Отправить отчёт')}</button></div></div>`).join('')}</div>
+      <div class="card" style="margin-top:12px"><div class="ttl" style="font-weight:700;margin-bottom:6px">${T('Показать экран помощнику')}</div>
+      <ol style="margin:0;padding-left:20px;line-height:1.6"><li>${T('Позвоните помощнику по')} <b>FaceTime</b>.</li><li>${T('Когда он ответит — зелёный значок FaceTime в строке меню.')}</li><li><b>${T('«Поделиться экраном»')}</b> ${T('→ щёлкните по экрану или окну.')}</li><li>${T('Хватит — снова значок →')} <b>${T('«Остановить общий доступ»')}</b>.</li></ol>
+      <div class="row" style="margin-top:8px"><button class="ui-btn" data-o="FaceTime">${T('Открыть FaceTime')}</button><button class="ui-btn" data-o="${T('«Общий экран»')}">${T('Приложение «Общий экран»')}</button></div></div>`;
+    const say = {video: h => `${T('Звоним {0} по FaceTime…', h.n)}`, audio: h => `${T('Аудиозвонок: {0}', h.n)}`, msg: h => `${T('Сообщения: «Привет! Можешь помочь с компьютером?» — для {0}', h.n)}`, tg: h => `${T('Открываем чат с {0} в Telegram', h.n)}`, rep: h => `${T('Отчёт о Mac — в сообщение для {0}', h.n)}`};
+    $$('[data-a]', p).forEach(b => b.onclick = () => toast(T('{0} (в демо — понарошку)', say[b.dataset.a](helpPeople[b.dataset.i]))));
+    $$('[data-o]', p).forEach(b => b.onclick = () => toast(`${T('Открываем {0}', b.dataset.o)}`));
+    if (adding) {
+      $('#hN').focus();
+      $('#hOk').onclick = () => { const n = $('#hN').value.trim(); if (!n) return toast(T('Введите имя')); helpPeople.push({n, c: $('#hP').value.trim() || T('контакты не указаны'), tg: false}); adding = false; toast(`${T('{0} добавлен(а) — список хранится только на этом Mac', n)}`); draw(); };
+      $('#hNo').onclick = () => { adding = false; draw(); };
+    }
+  };
+  $('#hAdd').onclick = () => { adding = true; draw(); };
+  draw();
+}
+const helpProbs = [
+  ['📶', T('Не работает интернет'), [T('Значок Wi-Fi вверху справа: пустой — выберите свою сеть.'), T('Выключите и включите Wi-Fi.'), T('Перезагрузите роутер: из розетки на 30 секунд.'), T('Wifi покажет, виноват Wi-Fi или провайдер.')], [K('Открыть Wifi'), K('Настройки Wi-Fi')]],
+  ['🐢', T('Mac тормозит'), [T('Закройте лишние приложения (⌘Q).'), T('Закройте лишние вкладки браузера.'), T('Перезагрузите Mac, если давно не перезагружали.')], [K('Открыть Perf'), K('Мониторинг системы')]],
+  ['💾', T('Мало места на диске'), [T('Очистите Корзину.'), T('Удалите старые установщики и видео из «Загрузок».'), T('Cleaner уберёт мусор одной кнопкой.')], [K('Открыть Cleaner'), K('Открыть Disk')]],
+  ['🛡️', T('Окна «ваш Mac заражён!»'), [T('<b>Не звоните</b> по номерам из таких окон — это мошенники.'), T('Закройте вкладку ⌘W или завершите браузер.'), T('Отключите уведомления этого сайта.'), T('Если что-то установили или сказали пароль — сразу зовите помощника.')], [K('Завершить зависшее…'), K('Позвать на помощь')]],
+  ['⌨️', T('Пишет не теми буквами'), [T('Язык: <b>Control + Пробел</b> или 🌐 внизу слева.'), T('Пропал русский — «Источники ввода» → «+» → Русская.'), T('БОЛЬШИЕ БУКВЫ — выключите Caps Lock.')], [K('Открыть Key'), K('Настройки клавиатуры')]],
+  ['⏳', T('Приложение зависло'), [T('Подождите минуту.'), T('<b>⌥ + ⌘ + Esc</b> → выберите приложение → «Завершить».'), T('Или кнопка ниже — Help покажет список.')], [K('Завершить зависшее…')]],
+  ['📸', T('Снимок экрана'), [T('<b>⇧⌘3</b> — весь экран.'), T('<b>⇧⌘4</b> — выделить кусок.'), T('<b>⇧⌘5</b> — все варианты и видео.')], [K('Снимок экрана')]],
+  ['🔄', T('Перезагрузить Mac'), [T('Сохраните документы.'), T('Меню  → «Перезагрузить…».'), T('Mac не отвечает — держите кнопку питания 10 секунд.')], [K('Перезагрузить…')]]];
+let helpFq = ['Safari', T('Почта'), 'Zoom', T('Фото'), 'Google Chrome'];
+function helpProblems(p) {
+  let cur = 0, fq = false;
+  tools('');
+  const draw = () => {
+    const [e, t, steps, acts] = helpProbs[cur];
+    p.innerHTML = `<div class="split"><div class="l">${helpProbs.map(([e2, t2], i) => `<button class="${i === cur ? 'on' : ''}" data-i="${i}"><span>${e2} ${t2}</span></button>`).join('')}</div>
+      <div><div style="font-size:20px;font-weight:700;margin-bottom:10px">${e} ${t}</div>
+      <ol style="margin:0 0 12px;padding-left:22px;line-height:1.7">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <div class="row">${acts.map(a => `<button class="ui-btn${a === K('Позвать на помощь') ? ' pri' : ''}" data-a="${esc(a)}">${T(a)}</button>`).join('')}</div>
+      ${fq ? `<div class="list" style="margin-top:14px"><div class="muted" style="font-size:12px">${T('Какое приложение зависло? Несохранённое в нём пропадёт.')}</div>${helpFq.map((n, i) => `<div class="item" style="padding:7px 12px">${icon(n, i)}<span class="grow">${n}</span><button class="ui-btn red" data-q="${i}">${T('Завершить')}</button></div>`).join('')}</div>` : ''}</div></div>`;
+    $$('.l button', p).forEach(b => b.onclick = () => { cur = +b.dataset.i; fq = false; draw(); });
+    $$('[data-a]', p).forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === K('Завершить зависшее…')) { fq = true; draw(); }
+      else if (a === K('Позвать на помощь')) selectSec(1);
+      else if (a === K('Перезагрузить…')) toast(T('macOS спросит «Перезагрузить?» — в демо понарошку'));
+      else toast(a.startsWith(K('Открыть ')) ? T('{0} откроется, если установлен', a.slice(K('Открыть ').length)) : T('Открываем «{0}»', T(a)));
+    });
+    $$('[data-q]', p).forEach(b => b.onclick = () => { const n = helpFq.splice(+b.dataset.q, 1)[0]; toast(`${T('«{0}» завершено (понарошку)', n)}`); draw(); });
+  };
+  draw();
+}
+
+/* ================= Safety =================
+   Вставить в docs/index.html рядом с демо остальных инструментов (например, перед «Launcher»).
+   Использует только существующие хелперы и классы: $, $$, esc, hhmm, later, toast, tools,
+   .list/.item/.pill/.ui-btn/.badge/.cards/.card/.seg/.row/.grow/.muted, переменные --ok/--warn/--bad/--muted/--side. */
+const SF_LV = {ok: ['ok', T('В порядке'), 'var(--ok)', '✓'], warn: ['warn', T('Стоит поправить'), 'var(--warn)', '!'], bad: ['bad', T('Важно исправить'), 'var(--bad)', '✕']};
+const sfPill = (lv, text) => `<span class="pill ${SF_LV[lv][0]}" style="font-size:12px;padding:3px 9px;white-space:nowrap">${esc(text)}</span>`;
+const safety = [
+  {n: T('Резервная копия (Time Machine)'), e: '🕘', lv: 'bad', st: T('Последняя — 41 день назад'), why: T('Больше месяца без копии: всё, что появилось за это время, некуда будет восстановить.'), fix: T('Подключите «Мой диск» — Time Machine сделает копию сама.'), okSt: T('Последняя — только что'), okWhy: T('Копии делаются на «Мой диск». Если что-то случится, файлы можно будет вернуть.')},
+  {n: T('Обновления macOS'), e: '🔄', lv: 'warn', st: T('Есть обновление 26.7.3'), why: T('В обновлениях Apple закрывает дыры, через которые могут заразить Mac.'), fix: T('Откройте «Обновление ПО» и нажмите «Обновить сейчас» — всё ваше останется на месте.'), okSt: T('Всё установлено'), okWhy: T('Установлена macOS 26.7.3 — последние исправления на месте.')},
+  {n: T('Файрвол'), e: '🔥', lv: 'warn', st: T('Выключен'), why: T('Дома за роутером это не страшно, но в кафе, гостинице и аэропорту Mac виден другим устройствам.'), fix: T('Включите файрвол — обычным программам он не мешает.'), okSt: T('Включён'), okWhy: T('Mac не принимает непрошеные подключения из сети.')},
+  {n: T('Удалённый доступ'), e: '🖥️', lv: 'warn', st: T('Включён общий экран'), why: T('С другого компьютера можно управлять этим Mac.'), fix: T('Если вы это не включали сами — выключите. Мошенники «из техподдержки банка» часто просят включить именно это.'), okSt: T('Выключен'), okWhy: T('К этому Mac нельзя подключиться по сети.')},
+  {n: T('Шифрование диска (FileVault)'), e: '🔐', lv: 'ok', st: T('Включено'), why: T('Если Mac украдут, без вашего пароля файлы не прочитать.')},
+  {n: T('Проверка программ (Gatekeeper)'), e: '✅', lv: 'ok', st: T('Включена'), why: T('Перед первым запуском macOS проверяет, что программа подписана и проверена Apple.')},
+  {n: T('Защита системных файлов (SIP)'), e: '🛡️', lv: 'ok', st: T('Включена'), why: T('Ни одна программа не может испортить системные файлы macOS.')},
+  {n: T('Пароль после сна'), e: '🔒', lv: 'ok', st: T('Пароль сразу'), why: T('Отошли от Mac — без пароля им не воспользоваться.')},
+  {n: T('Вход без пароля'), e: '👤', lv: 'ok', st: T('Выключен'), why: T('После включения Mac спрашивает пароль.')},
+  {n: T('Автоматические обновления'), e: '⬇️', lv: 'ok', st: T('Включены'), why: T('Исправления безопасности и файлы защиты от вирусов приходят сами.')},
+  {n: T('Встроенный антивирус (XProtect)'), e: '🧬', lv: 'ok', st: T('Обновлён 6 дней назад'), why: T('macOS сама проверяет программы по базе известных вирусов.')},
+];
+function safeChecks(p) {
+  tools('');
+  let busy = false;
+  const order = {bad: 0, warn: 1, ok: 2};
+  const draw = () => {
+    const bad = safety.filter(c => c.lv === 'bad').length, warn = safety.filter(c => c.lv === 'warn').length, ok = safety.length - bad - warn;
+    const lv = bad ? 'bad' : warn ? 'warn' : 'ok';
+    const title = bad ? `${TP('Нужно исправить: {0} пункт|Нужно исправить: {0} пункта|Нужно исправить: {0} пунктов', bad)}` : warn ? `${TP('В целом хорошо, но {0} пункт стоит поправить|В целом хорошо, но {0} пункта стоит поправить|В целом хорошо, но {0} пунктов стоит поправить', warn)}` : T('Mac защищён 🎉');
+    const list = [...safety].map((c, i) => ({c, i})).sort((a, b) => order[a.c.lv] - order[b.c.lv] || a.i - b.i);
+    p.innerHTML = `<div class="item" style="background:color-mix(in srgb,${SF_LV[lv][2]} 12%,var(--side));padding:16px;margin-bottom:10px">
+        <div style="font-size:44px;line-height:1">${lv === 'ok' ? '🛡️' : lv === 'warn' ? '⚠️' : '⛔️'}</div>
+        <div class="grow"><div style="font-size:19px;font-weight:700">${title}</div><div class="muted" style="font-size:12.5px">${T('В порядке {0} из {1} · проверено в {2}', ok, safety.length, hhmm())}</div>
+        <div class="row" style="gap:4px;margin-top:6px">${list.map(({c}) => `<span class="dot" style="background:${SF_LV[c.lv][2]}" title="${esc(c.n)}"></span>`).join('')}</div></div>
+        <button class="ui-btn pri" id="sfAgain">${busy ? T('Проверяю…') : T('Проверить снова')}</button></div>
+      <div class="list">${list.map(({c, i}) => `<div class="item" style="align-items:flex-start"><span style="font-size:22px">${c.e}</span><div class="grow">
+        <div class="row" style="justify-content:space-between"><span class="ttl">${esc(c.n)}</span>${sfPill(c.lv, c.st)}</div>
+        <div class="meta" style="font-size:12.5px;margin-top:3px">${esc(c.why)}</div>
+        ${c.lv !== 'ok' && c.fix ? `<div style="margin-top:6px;font-size:12.5px;background:color-mix(in srgb,${SF_LV[c.lv][2]} 10%,transparent);border-radius:8px;padding:7px 9px"><b>${T('Что сделать:')}</b> ${esc(c.fix)}</div>
+          <button class="ui-btn" style="margin-top:6px" data-fix="${i}">${T('Открыть настройки')}</button>` : ''}</div></div>`).join('')}</div>
+      <p class="muted" style="font-size:12px">${T('Safety ничего не меняет сам: только показывает и открывает нужное место в Системных настройках.')}</p>`;
+    $('#sfAgain').onclick = () => { if (busy) return; busy = true; draw(); later(() => { busy = false; draw(); toast(T('Проверено: 11 пунктов')); }, 900); };
+    $$('[data-fix]', p).forEach(b => b.onclick = () => {
+      const c = safety[b.dataset.fix];
+      toast(T('Открываем Системные настройки… (в демо — исправляем сами)'));
+      later(() => { c.lv = 'ok'; c.st = c.okSt; c.why = c.okWhy; draw(); }, 800);
+    });
+  };
+  draw();
+}
+
+const sfB = {tab: 'n', chromeOpen: true,
+  sites: [
+    {b: 'Google Chrome', h: 'best-prize-today.xyz', lv: 'bad', d: T('24 ноября')}, {b: 'Google Chrome', h: 'allow-news-push.top', lv: 'bad', d: T('18 ноября')},
+    {b: 'Google Chrome', h: 'recepty-babushki.ru', lv: 'warn', d: T('28 сентября')}, {b: 'Google Chrome', h: 'mail.google.com', lv: 'ok', d: '2025'},
+    {b: 'Safari', h: 'lucky-gift.site', lv: 'bad', d: T('13 ноября')}, {b: 'Safari', h: 'web.whatsapp.com', lv: 'ok', d: '2024'}],
+  exts: [
+    {b: 'Google Chrome', n: 'Search Manager Pro', lv: 'bad', f: [T('видит все сайты'), T('!меняет прокси'), T('!поставлено программой'), T('!не из магазина')], why: T('Может пустить весь интернет через чужой сервер — так подменяют сайты и рекламу.')},
+    {b: 'Google Chrome', n: 'Video Downloader HD', lv: 'bad', f: [T('видит все сайты'), T('!не из магазина')], why: T('Установлено не из магазина расширений — его никто не проверял.')},
+    {b: 'Google Chrome', n: T('AdBlock — блокировщик рекламы'), lv: 'ok', f: [T('видит все сайты')]},
+    {b: 'Google Chrome', n: T('1Password — менеджер паролей'), lv: 'ok', f: [T('видит все сайты'), T('связь с программой на Mac')]},
+    {b: 'Safari', n: '1Password for Safari', lv: 'ok', f: []}]};
+const SF_WHY = {ok: T('Известный сервис — уведомления от него обычно нужны.'), warn: T('Незнакомый сайт. Не помните, что разрешали, — запретите.'), bad: T('Похоже на спам: «Ваш Mac заражён!», «Вы выиграли!» и реклама.')};
+function safeBrowsers(p) {
+  tools(`<div class="seg"><button data-t="n">${T('Уведомления от сайтов')}</button><button data-t="e">${T('Расширения')}</button></div>`);
+  const draw = () => {
+    $$('#secTools [data-t]').forEach(b => { b.classList.toggle('on', b.dataset.t === sfB.tab); b.onclick = () => { sfB.tab = b.dataset.t; draw(); }; });
+    const head = (b, extra) => `<div class="row" style="margin-bottom:6px">${icon(b, b === 'Safari' ? 1 : 3)}<b class="grow">${b}${b === 'Google Chrome' && sfB.chromeOpen ? T(' <span class="muted" style="font-weight:400;font-size:12px">· запущен</span>') : ''}</b>${extra}</div>`;
+    if (sfB.tab === 'n') {
+      p.innerHTML = `<div class="item" style="align-items:flex-start;background:color-mix(in srgb,var(--blue) 12%,var(--side));margin-bottom:10px"><span style="font-size:24px">💬</span><div class="grow"><div class="ttl">${T('Выскакивает «Ваш Mac заражён!» или «Вы выиграли»?')}</div>
+        <div class="meta" style="font-size:12.5px">${T('Это не macOS и не антивирус, а уведомления от сайта, которому когда-то нажали «Разрешить». Самого вируса нет. Запретите сайту уведомления — и сообщения прекратятся. Ничего не скачивайте и не звоните по номерам из таких окон.')}</div></div></div>
+        <div class="list">${['Google Chrome', 'Safari'].map(b => {
+          const s = sfB.sites.filter(x => x.b === b), bad = s.filter(x => x.lv !== 'ok'), chrome = b === 'Google Chrome', locked = chrome && sfB.chromeOpen;
+          return `<div class="item" style="display:block">${head(b, bad.length ? sfPill(s.some(x => x.lv === 'bad') ? 'bad' : 'warn', `${T('Похоже на спам: {0}', s.filter(x => x.lv === 'bad').length)}`) : sfPill('ok', s.length ? T('Всё знакомое') : T('Нет разрешений')))}
+            ${locked && bad.length ? `<div class="row" style="font-size:12px;margin:4px 0 8px"><span class="grow muted">${T('Чтобы запретить уведомления, закройте Chrome — он перезапишет настройки при выходе. Вкладки откроются снова.')}</span><button class="ui-btn" id="sfQuit">${T('Закрыть Google Chrome')}</button></div>` : ''}
+            ${s.map(x => `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span style="color:${SF_LV[x.lv][2]};font-weight:700;width:14px">${SF_LV[x.lv][3]}</span><div class="grow"><div class="ttl" style="font-weight:600">${esc(x.h)}</div><div class="meta">${T('{0} · разрешено {1}', SF_WHY[x.lv], x.d)}</div></div>
+              ${chrome ? `<button class="ui-btn" data-h="${esc(x.h)}" ${locked ? T('disabled title="Сначала закройте Chrome"') : ''}>${T('Запретить')}</button>` : ''}</div>`).join('') || T('<p class="muted" style="margin:4px 0">Ни одному сайту не разрешено присылать уведомления.</p>')}
+            ${chrome && bad.length > 1 ? `<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="ui-btn pri" id="sfAll" ${locked ? 'disabled' : ''}>${T('Запретить все незнакомые ({0})', bad.length)}</button></div>` : ''}
+            ${!chrome ? T('<p class="muted" style="font-size:12px;margin:6px 0 0">В Safari разрешение снимают в Safari → Настройки → Веб-сайты → Уведомления — Safety подскажет и откроет.</p>') : ''}</div>`; }).join('')}</div>`;
+      const block = hs => { sfB.sites = sfB.sites.filter(x => !hs.includes(x.h)); toast(hs.length === 1 ? `${T('{0} больше не пришлёт уведомлений', hs[0])}` : `${TP('{0} сайт больше не пришлёт уведомлений. Копия настроек — в папке Safety|{0} сайта больше не пришлют уведомлений. Копия настроек — в папке Safety|{0} сайтов больше не пришлют уведомлений. Копия настроек — в папке Safety', hs.length)}`); draw(); };
+      $$('[data-h]', p).forEach(b => b.onclick = () => {
+        if (b.dataset.sure) block([b.dataset.h]); else { b.dataset.sure = 1; b.textContent = T('Точно запретить?'); b.classList.add('red'); }
+      });
+      if ($('#sfAll')) $('#sfAll').onclick = () => block(sfB.sites.filter(x => x.b === 'Google Chrome' && x.lv !== 'ok').map(x => x.h));
+      if ($('#sfQuit')) $('#sfQuit').onclick = () => { toast(T('Chrome закрывается…')); later(() => { sfB.chromeOpen = false; draw(); }, 600); };
+    } else {
+      p.innerHTML = `<p class="muted" style="font-size:12.5px;margin:0 0 10px">${T('Safety ничего не удаляет сам: лишнее расширение удалите на странице расширений браузера. Не помните, что это и зачем, — удаляйте смело.')}</p>
+        <div class="list">${['Google Chrome', 'Safari'].map(b => { const e = sfB.exts.filter(x => x.b === b), bad = e.filter(x => x.lv === 'bad').length;
+          return `<div class="item" style="display:block">${head(b, `<button class="ui-btn" data-pg="${b}">${b === 'Safari' ? T('Открыть Safari') : T('Страница расширений')}</button>${bad ? sfPill('bad', T('Подозрительных: {0}', bad)) : sfPill('ok', T('{0} шт.', e.length))}`)}
+            ${e.map(x => `<div class="row" style="padding:7px 0;border-top:1px solid var(--line);align-items:flex-start"><span style="color:${SF_LV[x.lv][2]};font-weight:700;width:14px">${SF_LV[x.lv][3]}</span><div class="grow"><div class="ttl" style="font-weight:600">${esc(x.n)}</div>
+              <div class="row" style="gap:4px;margin-top:3px">${x.f.map(f => `<span class="badge" style="background:${f[0] === '!' ? 'var(--warn)' : 'var(--muted)'};font-weight:600">${esc(f.replace('!', ''))}</span>`).join('')}</div>
+              ${x.why ? `<div class="meta" style="margin-top:3px">${esc(x.why)}</div>` : ''}</div></div>`).join('')}</div>`; }).join('')}</div>`;
+      $$('[data-pg]', p).forEach(b => b.onclick = () => toast(`${T('Открываем {0} — там нажмите «Удалить»', b.dataset.pg === 'Safari' ? T('Safari → Настройки → Расширения') : 'chrome://extensions')}`));
+    }
+  };
+  draw();
+}
+
+const sfNet = {infected: false};
+function safeNet(p) {
+  tools(`<button class="ui-btn" id="sfInf"></button>`);
+  const draw = () => {
+    const i = sfNet.infected;
+    $('#sfInf').textContent = i ? T('Вернуть как было') : T('Сымитировать рекламный вирус');
+    $('#sfInf').onclick = () => { sfNet.infected = !sfNet.infected; toast(sfNet.infected ? T('Так выглядит Mac после «бесплатного видеоплеера» из интернета') : T('Настройки сети снова в порядке')); draw(); };
+    const card = (e, t, lv, st, body) => `<div class="item" style="display:block"><div class="row" style="margin-bottom:6px"><span style="font-size:20px">${e}</span><b class="grow">${t}</b>${sfPill(lv, st)}</div>${body}</div>`;
+    const line = (lv, a, b) => `<div class="row" style="padding:4px 0;font-size:12.5px;align-items:flex-start"><span style="color:${SF_LV[lv][2]};font-weight:700;width:14px">${SF_LV[lv][3]}</span><code style="min-width:150px">${esc(a)}</code><span class="grow muted">${esc(b)}</span></div>`;
+    p.innerHTML = `<div class="list">
+      ${card('🔀', T('Прокси'), i ? 'warn' : 'ok', i ? T('Включён') : T('Не используется'), i
+        ? `${line('warn', '127.0.0.1:8899', T('Автонастройка прокси (PAC) — весь интернет идёт через программу на Mac'))}<p class="meta" style="margin:4px 0 0">${T('Если вы не ставили VPN — это частый признак рекламной программы: она подсовывает рекламу и может подменять сайты.')}</p>`
+        : T('<div class="meta">Сайты открываются напрямую, без посредника.</div>'))}
+      ${card('🪧', 'DNS', i ? 'warn' : 'ok', i ? T('Проверьте') : T('В порядке'), `<div class="meta" style="margin-bottom:4px">${T('DNS — «справочная» интернета. Если её подменить, вместо банка может открыться подделка.')}</div>
+        ${line('ok', '192.168.1.1', T('Ваш роутер — так и должно быть'))}${i ? line('warn', '45.13.88.201', T('Незнакомый сервер. Если это не VPN и не провайдер — его могла подставить вредоносная программа.')) : line('ok', '1.1.1.1', T('Cloudflare — известный надёжный сервис'))}`)}
+      ${card('📄', T('Файл hosts'), i ? 'bad' : 'ok', i ? T('2 строки') : T('Стандартный'), i
+        ? line('bad', 'online.sberbank.ru → 93.184.216.34', T('Сайт банка направлен на чужой адрес — может открываться подделка.')) + line('warn', 'swscan.apple.com → 0.0.0.0', T('Закрыт доступ к обновлениям Apple.'))
+        : T('<div class="meta">Только стандартные строки — никакой сайт не перенаправлен.</div>'))}
+      ${card('🪪', T('Профили конфигурации'), i ? 'warn' : 'ok', i ? T('1 профиль') : T('Нет'), i
+        ? `${line('warn', 'Browser Settings', T('Установлен 3 дня назад · без организации'))}<p class="meta" style="margin:4px 0 0">${T('Если это домашний Mac и вы не знаете, откуда профиль, — удалите его в Системных настройках.')}</p>`
+        : T('<div class="meta">Профилей нет — никто не менял настройки Mac в обход вас.</div>'))}
+      ${card('⏻', T('Что запускается само'), 'ok', T('в Perf'), T('<div class="row"><span class="grow meta">Рекламные программы часто прячутся в автозагрузке — её подробно показывает Perf.</span><a class="ui-btn" href="#perfmom" style="text-decoration:none;color:inherit">Открыть Perf</a></div>'))}
+    </div>`;
+  };
+  draw();
+}
+
+/* ================= Key ================= */
+// Одна и та же клавиша в US/ABC и в «Русская – ПК» (вариант Apple в демо не показываем).
+const KM_EN = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./" + '~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?';
+const KM_RU = 'ё1234567890-=йцукенгшщзхъ\\фывапролджэячсмитьбю.' + 'Ё!"№;%:?*()_+ЙЦУКЕНГШЩЗХЪ/ФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,'; // l10n:skip
+const kmToRu = {}, kmToEn = {};
+[...KM_EN].forEach((c, i) => { if (!(c in kmToRu)) kmToRu[c] = KM_RU[i]; });
+[...KM_RU].forEach((c, i) => { if (!(c in kmToEn)) kmToEn[KM_RU[i]] = KM_EN[i]; });
+const kmLat = /[a-z]/i, kmCyr = /[а-яё]/i; // l10n:skip
+function kmDetect(s) {
+  const l = (s.match(/[a-z]/gi) || []).length, c = (s.match(/[а-яё]/gi) || []).length; // l10n:skip
+  return !l && !c ? null : (c > l ? 'en' : 'ru');
+}
+// Знаки меняем только в «словах», где есть буквы исходной раскладки: «Привет, ujdjhb» → «Привет, говори».
+function kmConvert(s, to) {
+  const map = to === 'ru' ? kmToRu : kmToEn, src = to === 'ru' ? kmLat : kmCyr;
+  return s.split(/(\s+)/).map(w => src.test(w) ? [...w].map(c => map[c] ?? c).join('') : w).join('');
+}
+const KM_KEYS = [
+  {id: 'sc', label: T('⇧⌘ Пробел'), keys: ['⇧', '⌘', T('Пробел')], ok: e => (e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey},
+  {id: 'cs', label: T('⌃⇧ Пробел'), keys: ['⌃', '⇧', T('Пробел')], ok: e => e.ctrlKey && e.shiftKey && !e.metaKey && !e.altKey},
+  {id: 'os', label: T('⌥⇧ Пробел'), keys: ['⌥', '⇧', T('Пробел')], ok: e => e.altKey && e.shiftKey && !e.metaKey && !e.ctrlKey},
+  {id: 'coc', label: T('⌃⌥⌘ Пробел'), keys: ['⌃', '⌥', '⌘', T('Пробел')], ok: e => e.ctrlKey && e.altKey && e.metaKey},
+];
+const km = {lang: 'EN', caps: false, style: 'code', hk: KM_KEYS[0], hud: true, capsHud: true, pwWarn: true, switchLang: true, last: ''};
+const kmFlag = l => l === 'RU' ? '🇷🇺' : '🇺🇸';
+const kmInd = () => (km.style === 'flag' ? kmFlag(km.lang) : km.style === 'icon' ? '⌨︎' : km.lang) + (km.caps ? ' ⇪' : '');
+const kmBar = () => `<div class="kbar"><span>📶</span><span>🔋 87%</span><span class="kind ${km.caps ? 'caps' : ''}" id="kmInd">${kmInd()}</span><span>${T('Чт {0}', hhmm())}</span></div>`;
+const kmKeys = () => km.hk.keys.map(k => `<span class="kkey">${k}</span>`).join(' + ');
+function kmSync() { const el = $('#kmInd'); if (el) { el.textContent = kmInd(); el.classList.toggle('caps', km.caps); } }
+// Плашка у «курсора»: под элементом anchor внутри wrap (position:relative). ms = 0 — висит, пока не уберут.
+function kmPlaque(wrap, anchor, cls, flag, title, sub, ms = 900) {
+  let el = $('.kp', wrap);
+  if (!el) { el = document.createElement('div'); wrap.appendChild(el); }
+  el.className = 'kp ' + cls;
+  el.innerHTML = `<span style="font-size:22px">${flag}</span><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+  const r = anchor.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+  el.style.left = Math.max(0, Math.min(r.left - w.left + 24, w.width - 290)) + 'px';
+  el.style.top = (r.bottom - w.top + 8) + 'px';
+  requestAnimationFrame(() => el.classList.add('show'));
+  clearTimeout(el._t);
+  if (ms) el._t = later(() => el.classList.remove('show'), ms);
+}
+function kmHide(wrap) { const el = $('.kp', wrap); if (el) { clearTimeout(el._t); el.classList.remove('show'); } }
+function kmSwitch(wrap, anchor) {
+  km.lang = km.lang === 'EN' ? 'RU' : 'EN'; kmSync();
+  if (km.hud) kmPlaque(wrap, anchor, '', kmFlag(km.lang), km.lang, km.lang === 'RU' ? T('Русская – ПК') : 'ABC', 800);
+}
+function kmCapsKey(e, wrap, anchor) {
+  if (e.key !== 'CapsLock') return false;
+  const on = e.getModifierState ? e.getModifierState('CapsLock') : !km.caps;
+  if (on !== km.caps) { km.caps = on; kmSync(); if (km.capsHud && wrap) kmPlaque(wrap, anchor, on ? 'caps' : '', '⇪', 'Caps Lock', on ? T('Включён — буквы будут ЗАГЛАВНЫЕ') : T('Выключен'), on ? 1400 : 700); }
+  return true;
+}
+// Поле, которое «печатает» в выбранной в демо раскладке — независимо от раскладки посетителя.
+function kmTypeHandler(input) {
+  input.onkeydown = e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+    let ch = km.lang === 'RU' ? (kmToRu[e.key] ?? e.key) : (kmToEn[e.key] ?? e.key);
+    e.preventDefault();
+    input.setRangeText(ch, input.selectionStart, input.selectionEnd, 'end');
+  };
+}
+
+function keyGuide(p) {
+  tools(`<button class="ui-btn" id="kmLang">${T('⌃ Пробел — сменить раскладку')}</button>`);
+  km.lang = 'EN';
+  p.innerHTML = `<div id="kmW" style="position:relative">${kmBar()}
+    <div class="muted" style="font-size:12px;margin-bottom:6px">${T('Сообщения — «Лена»')}</div>
+    <input class="kfield" id="kmIn" value="${T('Привет! Ctujlyz')}" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin:12px 0"><button class="ui-btn pri" id="kmFix">${T('Исправить')}</button><span class="muted">${T('или нажмите')}</span>${kmKeys()}</div>
+    <div class="item" style="display:block"><div class="meta">${T('Попробуйте сами')}</div><div style="font-size:13.5px;margin-top:4px">
+      ${T('1. Сотрите и напечатайте что-нибудь по-русски — поле пока «в английской раскладке», выйдет абракадабра.')}<br>
+      ${T('2. Нажмите {0} — последнее слово исправится, раскладка станет RU.', km.hk.label)}<br>
+      ${T('3. Ещё раз — слово вернётся как было. Нужна целая фраза — сначала выделите её.')}</div></div>
+    <p id="kmLast" class="muted" style="font-size:12.5px;margin-top:10px">${km.last ? '✓ ' + esc(km.last) : ''}</p></div>`;
+  const w = $('#kmW'), inp = $('#kmIn');
+  kmTypeHandler(inp);
+  const fix = () => {
+    let s = inp.selectionStart, e = inp.selectionEnd; const v = inp.value;
+    if (document.activeElement !== inp) { s = e = v.length; }
+    if (s === e) { const m = v.slice(0, s).match(/(\S+)(\s*)$/); if (!m) return kmPlaque(w, inp, '', '🤷', T('Нечего исправлять'), T('Поставьте курсор после слова'), 1400); s = s - m[0].length; e = s + m[1].length; }
+    const from = v.slice(s, e), to = kmDetect(from);
+    if (!to) return kmPlaque(w, inp, '', '🤷', T('Нечего исправлять'), T('Здесь нет букв'), 1400);
+    const res = kmConvert(from, to);
+    inp.setRangeText(res, s, e, 'end'); inp.focus();
+    km.last = `${from} → ${res}`; $('#kmLast').textContent = '✓ ' + km.last;
+    if (km.switchLang) { km.lang = to.toUpperCase(); kmSync(); }
+    kmPlaque(w, inp, 'ok', kmFlag(to.toUpperCase()), to.toUpperCase(), T('Исправлено: {0}', res.length > 26 ? res.slice(0, 25) + '…' : res), 1000);
+  };
+  $('#kmFix').onclick = fix;
+  $('#kmLang').onclick = () => kmSwitch(w, inp);
+  clipKeyHandler = e => {
+    if (e.code === 'Space' && km.hk.ok(e)) { e.preventDefault(); fix(); return; }
+    if (e.code === 'Space' && e.ctrlKey && !e.shiftKey && !e.metaKey) { e.preventDefault(); kmSwitch(w, inp); return; }
+    kmCapsKey(e, w, inp);
+  };
+  inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+}
+
+function keyConvert(p) {
+  tools(`<div class="seg" id="kmDir">${[['auto', T('Автоматически')], ['ru', 'EN → RU'], ['en', 'RU → EN']].map(([k, t], i) => `<button data-d="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>`);
+  let dir = 'auto';
+  p.innerHTML = `<p class="muted" style="margin:0 0 10px;font-size:13px">${T('Вставьте длинный текст, набранный не в той раскладке, — исправленный появится ниже. Разрешения не нужны.')}</p>
+    <div class="meta" style="font-weight:600;margin-bottom:4px">${T('Было')}</div>
+    <textarea class="kfield" id="kmTa" rows="4" style="resize:vertical">Pfdnhf d 10:30 r dhfxe/ Yt pf,elm gjkbc b gfcgjhn!</textarea>
+    <div class="row" style="margin:12px 0 4px"><span class="meta" style="font-weight:600">${T('Стало')}</span><span class="badge" id="kmB" style="background:var(--blue)"></span></div>
+    <div class="kout" id="kmOut"></div>
+    <div class="row" style="margin-top:12px"><button class="ui-btn pri" id="kmCp">${T('Скопировать')}</button><button class="ui-btn" id="kmSw">${T('Поставить вместо исходного')}</button><span class="grow"></span><button class="ui-btn" id="kmCl">${T('Очистить')}</button></div>`;
+  const ta = $('#kmTa');
+  const draw = () => {
+    const v = ta.value, to = dir === 'auto' ? kmDetect(v) : dir;
+    const res = to ? kmConvert(v, to) : '';
+    $('#kmOut').textContent = to && res !== v ? res : (v ? T('Исправлять нечего — здесь нет букв.') : '');
+    $('#kmB').textContent = to ? (to === 'ru' ? 'EN → RU' : 'RU → EN') : '';
+    $('#kmB').style.display = to ? '' : 'none';
+    return to ? res : null;
+  };
+  ta.oninput = draw;
+  $$('#kmDir button').forEach(b => b.onclick = () => { dir = b.dataset.d; $$('#kmDir button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  $('#kmCp').onclick = () => { const r = draw(); if (!r) return toast(T('Нечего копировать')); navigator.clipboard?.writeText(r).catch(() => {}); toast(T('Исправленный текст скопирован')); };
+  $('#kmSw').onclick = () => { const r = draw(); if (r) { ta.value = r; dir = 'auto'; $$('#kmDir button').forEach((x, i) => x.classList.toggle('on', !i)); draw(); } };
+  $('#kmCl').onclick = () => { ta.value = ''; draw(); ta.focus(); };
+  draw();
+}
+
+function keyIndicator(p) {
+  tools(`<button class="ui-btn" id="kmCapsB">⇪ Caps Lock</button>`);
+  p.innerHTML = `<div id="kmW" style="position:relative">${kmBar()}
+    <div class="row" style="margin-bottom:12px"><span class="muted" style="font-size:12.5px">${T('В строке меню:')}</span><div class="seg" id="kmSt">${[['code', 'RU / EN'], ['flag', T('Флажок')], ['icon', T('Значок')]].map(([k, t]) => `<button data-s="${k}" class="${k === km.style ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <button class="ui-btn" id="kmLang">${T('⌃ Пробел — сменить раскладку')}</button></div>
+    <div class="item" style="display:block;max-width:360px;margin:6px auto 0">
+      <div class="ttl" style="margin-bottom:8px">${T('Вход в Госуслуги')}</div>
+      <input class="kfield" value="mama@example.ru" style="margin-bottom:8px;font-size:14px" readonly>
+      <input class="kfield" id="kmPw" type="password" placeholder="${T('Пароль')}" style="font-size:14px" autocomplete="off">
+      <div class="row" style="margin-top:10px"><button class="ui-btn pri" id="kmGo">${T('Войти')}</button><span class="muted" style="font-size:12px">${T('щёлкните в поле пароля и включите Caps Lock')}</span></div>
+    </div></div>`;
+  const w = $('#kmW'), pw = $('#kmPw');
+  const warn = () => {
+    if (km.pwWarn && km.caps && document.activeElement === pw) kmPlaque(w, pw, 'warn', '⚠️', T('Включён Caps Lock'), T('Пароль может не подойти — нажмите ⇪, чтобы выключить'), 0);
+    else if ($('.kp.warn', w)) kmHide(w);
+  };
+  const setCaps = on => { km.caps = on; kmSync(); if (document.activeElement === pw) warn(); else if (km.capsHud) kmPlaque(w, $('#kmInd'), on ? 'caps' : '', '⇪', 'Caps Lock', on ? T('Включён — буквы будут ЗАГЛАВНЫЕ') : T('Выключен'), on ? 1400 : 700); };
+  $('#kmCapsB').onclick = () => { setCaps(!km.caps); };
+  $('#kmLang').onclick = () => kmSwitch(w, $('#kmInd'));
+  $$('#kmSt button').forEach(b => b.onclick = () => { km.style = b.dataset.s; $$('#kmSt button').forEach(x => x.classList.toggle('on', x === b)); kmSync(); });
+  pw.onfocus = warn; pw.onblur = () => kmHide(w);
+  $('#kmGo').onclick = () => toast(km.caps && pw.value ? T('Пароль не подошёл — был включён Caps Lock') : (pw.value ? T('Добро пожаловать! (понарошку)') : T('Введите пароль')));
+  clipKeyHandler = e => {
+    if (e.key === 'CapsLock') { const on = e.getModifierState ? e.getModifierState('CapsLock') : !km.caps; if (on !== km.caps) setCaps(on); return; }
+    if (e.code === 'Space' && e.ctrlKey && !e.shiftKey && !e.metaKey) { e.preventDefault(); kmSwitch(w, $('#kmInd')); }
+  };
+}
+
+function keySettings(p) {
+  tools('');
+  const t = [['switchLang', T('После исправления переключать раскладку')], ['hud', T('Показывать «RU» / «EN» у курсора при смене раскладки')], ['capsHud', T('Подсказка у курсора, когда включаете Caps Lock')], ['pwWarn', T('Предупреждать в поле пароля, если включён Caps Lock')]];
+  p.innerHTML = `<div class="list">
+    <div class="item" style="display:block"><div class="ttl" style="margin-bottom:8px">${T('Сочетание для исправления')}</div><div class="seg" id="kmHk">${KM_KEYS.map(k => `<button data-k="${k.id}" class="${k === km.hk ? 'on' : ''}">${k.label}</button>`).join('')}</div>
+      <div class="meta" style="margin-top:6px">${T('Все свободны: ⌃ Пробел и ⌃⌥ Пробел — переключение раскладки, ⌘ Пробел — Spotlight, ⇧⌘V — Clip.')}</div></div>
+    <div class="item"><span class="grow">${T('Русская раскладка')}<div class="meta">${T('от неё зависит, где точка и запятая')}</div></span><b>${T('Определять самому')}</b></div>
+    ${t.map(([k, a]) => `<label class="item" style="cursor:pointer"><span class="grow">${a}</span><input type="checkbox" class="switch" data-k="${k}" ${km[k] ? 'checked' : ''}></label>`).join('')}
+    <label class="item" style="cursor:pointer"><span class="grow">${T('Показывать значок в Dock')}<div class="meta">${T('по умолчанию выключено — Key живёт в строке меню вверху экрана')}</div></span><input type="checkbox" class="switch"></label>
+    <label class="item" style="cursor:pointer"><span class="grow">${T('Запускать при входе')}</span><input type="checkbox" class="switch" checked></label>
+    <div class="item"><span class="grow">${T('Универсальный доступ')}<div class="meta">${T('нужен, чтобы заменять текст в других приложениях')}</div></span><span class="pill ok">${T('Разрешён')}</span></div></div>`;
+  $$('#kmHk button').forEach(b => b.onclick = () => { km.hk = KM_KEYS.find(k => k.id === b.dataset.k); $$('#kmHk button').forEach(x => x.classList.toggle('on', x === b)); toast(`${T('Теперь исправление — {0}', km.hk.label)}`); });
+  $$('input[data-k]', p).forEach(c => c.onchange = () => { km[c.dataset.k] = c.checked; });
+}
+
+/* ================= Desktop ================= */
+const MONTHS = [T('январь'), T('февраль'), T('март'), T('апрель'), T('май'), T('июнь'), T('июль'), T('август'), T('сентябрь'), T('октябрь'), T('ноябрь'), T('декабрь')];
+const DESK_G = {doc: T('Документы'), img: T('Картинки и фото'), media: T('Видео и музыка'), pkg: T('Установщики'), zip: T('Архивы'), dir: T('Папки')};
+const DESK_EMO = {doc: '📄', img: '🖼️', media: '🎬', pkg: '📦', zip: '🗜️', dir: '📁'};
+const p2 = n => String(n).padStart(2, '0');
+const monthOf = t => `${t.getFullYear()}-${p2(t.getMonth() + 1)} ${MONTHS[t.getMonth()]}`;
+const shotFile = t => ({n: `${T('Снимок экрана {0}-{1}-{2} в {3}.{4}.{5}.png', t.getFullYear(), p2(t.getMonth() + 1), p2(t.getDate()), p2(t.getHours()), p2(t.getMinutes()), p2(t.getSeconds()))}`, g: 'shot', s: rnd(.6, 2.4), t});
+const desk = {files: null, inFolder: 0, capture: false, tidy: new Set()};
+const deskLog = [];
+function deskInit() {
+  if (desk.files) return;
+  const now = Date.now();
+  desk.files = [0, .2, 1, 3, 8, 15, 26, 33, 47, 70, 95, 130].map((d, i) => shotFile(new Date(now - d * 864e5 - i * 3.7e6)));
+  desk.files.push({n: T('Квитанция за свет.pdf'), g: 'doc', s: .18}, {n: T('Рецепт пирога от Гали.docx'), g: 'doc', s: .05},
+    {n: T('Внуки на даче.jpg'), g: 'img', s: 5.1}, {n: T('Поздравление.mp4'), g: 'media', s: 86}, {n: 'Zoom.pkg', g: 'pkg', s: 98},
+    {n: T('Фото с юбилея.zip'), g: 'zip', s: 410}, {n: T('Новая папка'), g: 'dir', s: 12}, {n: T('Новая папка 2'), g: 'dir', s: 0});
+  // Чтобы журнал не был пустым: вчерашняя уборка в Загрузках.
+  deskLog.push({f: {n: 'Skype-8.80.dmg', s: 165, age: 700}, from: T('Загрузки'), to: T('Корзина'), t: T('вчера 18:40'), trash: true});
+}
+const deskSize = mbs => mb(mbs);
+function deskMain(p) {
+  deskInit();
+  tools('');
+  const draw = () => {
+    const shots = desk.files.filter(f => f.g === 'shot');
+    const months = {};
+    shots.forEach(f => { const m = monthOf(f.t); months[m] = (months[m] || 0) + 1; });
+    const ms = Object.entries(months).sort((a, b) => b[0].localeCompare(a[0]));
+    const groups = Object.keys(DESK_G).filter(g => desk.files.some(f => f.g === g));
+    const total = desk.files.reduce((a, f) => a + f.s, 0);
+    p.innerHTML = `<div class="cards" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+        <div class="card"><div class="k">${T('На Рабочем столе')}</div><div class="v">${desk.files.length}</div></div>
+        <div class="card"><div class="k">${T('Снимков экрана')}</div><div class="v" style="color:${shots.length ? 'var(--warn)' : 'var(--ok)'}">${shots.length}</div></div>
+        <div class="card"><div class="k">${T('Занимает')}</div><div class="v">${deskSize(total)}</div></div></div>
+      <div class="dm-desk" id="dDesk">${desk.files.map((f, i) => `<div class="dm-f" data-i="${i}" title="${esc(f.n)}">${f.g === 'shot' ? '<span class="th"><i class="shot"></i></span>' : `<span class="th">${DESK_EMO[f.g]}</span>`}<span class="nm">${esc(f.n)}</span></div>`).join('')}
+        <div class="dm-target" id="dTarget"><div class="fd">🗂️</div>${T('Изображения › Снимки экрана')}<b>${desk.inFolder}</b></div></div>
+      <div class="dm-cols">
+        <div class="item" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div class="ttl">${T('Снимки экрана')}</div>
+          <button class="ui-btn pri" id="dGo" ${shots.length ? '' : 'disabled'}>${T('Разложить снимки экрана')}</button>
+          <div class="meta">${shots.length ? ms.slice(0, 3).map(([m, n]) => `📁 ${m} — ${n}`).join('<br>') + (ms.length > 3 ? `<br>${T('и ещё {0} мес.', ms.length - 3)}` : '') : T('На столе снимков нет 🎉')}</div>
+          <label class="row" style="gap:8px;font-size:12.5px"><input type="checkbox" class="switch" id="dCap" ${desk.capture ? 'checked' : ''}>${T('Новые снимки — сразу в папку')}</label>
+          <button class="ui-btn" id="dShot">${T('📸 Сделать снимок экрана')}</button>
+        </div>
+        <div class="item" style="flex-direction:column;align-items:stretch;gap:6px">
+          <div class="ttl">${T('Остальное → Документы › Разобрать')}</div>
+          ${groups.length ? groups.map(g => `<label class="row" style="gap:8px;font-size:12.5px"><input type="checkbox" class="chk" data-g="${g}" ${desk.tidy.has(g) ? 'checked' : ''}><span class="grow">${DESK_G[g]}</span><span class="muted">${desk.files.filter(f => f.g === g).length}</span></label>`).join('')
+            : T('<div class="meta">Кроме снимков, на столе ничего нет.</div>')}
+          <button class="ui-btn" id="dTidy" ${desk.tidy.size ? '' : 'disabled'}>${T('Убрать отмеченное')}</button>
+          <div class="meta">${T('Ничего не удаляется — всё можно вернуть в «Журнале».')}</div>
+        </div></div>`;
+    const fly = (pick, toTarget, done) => {
+      const tgt = $('#dTarget').getBoundingClientRect();
+      let k = 0;
+      desk.files.forEach((f, i) => {
+        if (!pick(f)) return;
+        const el = $(`[data-i="${i}"]`, p), r = el.getBoundingClientRect();
+        el.style.transitionDelay = (k++ * 35) + 'ms';
+        el.style.transform = toTarget ? `translate(${tgt.left + tgt.width / 2 - r.left - r.width / 2}px,${tgt.top + 20 - r.top}px) scale(.2)` : 'translateY(40px) scale(.4)';
+        el.style.opacity = '0';
+      });
+      later(done, 700 + k * 35);
+    };
+    $('#dGo').onclick = () => {
+      const moved = desk.files.filter(f => f.g === 'shot');
+      fly(f => f.g === 'shot', true, () => {
+        desk.files = desk.files.filter(f => f.g !== 'shot');
+        desk.inFolder += moved.length;
+        moved.forEach(f => deskLog.push({f, from: T('Рабочий стол'), to: T('Изображения › Снимки экрана › {0}', monthOf(f.t)), t: T('сегодня {0}', hhmm())}));
+        toast(`${TP('Переложен {0} снимок — по папкам месяцев. Вернуть можно в «Журнале».|Переложено {0} снимка — по папкам месяцев. Вернуть можно в «Журнале».|Переложено {0} снимков — по папкам месяцев. Вернуть можно в «Журнале».', moved.length)}`);
+        draw();
+      });
+    };
+    $('#dCap').onchange = e => { desk.capture = e.target.checked; toast(desk.capture ? T('Новые снимки будут сохраняться в «Снимки экрана»') : T('Новые снимки снова сохраняются на Рабочий стол')); };
+    $('#dShot').onclick = () => {
+      const f = shotFile(new Date());
+      if (desk.capture) { desk.inFolder++; const t = $('#dTarget'); t.querySelector('b').textContent = desk.inFolder; t.classList.add('bump'); later(() => t.classList.remove('bump'), 220); toast(T('Снимок сохранён сразу в папку — стол остался чистым')); return; }
+      desk.files.unshift(f); draw(); $('[data-i="0"]', p).classList.add('pop');
+    };
+    $$('[data-g]', p).forEach(c => c.onchange = () => { c.checked ? desk.tidy.add(c.dataset.g) : desk.tidy.delete(c.dataset.g); draw(); });
+    $('#dTidy').onclick = () => {
+      const moved = desk.files.filter(f => desk.tidy.has(f.g));
+      fly(f => desk.tidy.has(f.g), false, () => {
+        desk.files = desk.files.filter(f => !desk.tidy.has(f.g));
+        moved.forEach(f => deskLog.push({f, from: T('Рабочий стол'), to: T('Документы › Разобрать › {0}', DESK_G[f.g]), t: T('сегодня {0}', hhmm())}));
+        desk.tidy.clear();
+        toast(`${T('Убрано со стола: {0}. Всё лежит в «Документы › Разобрать».', moved.length)}`);
+        draw();
+      });
+    };
+  };
+  draw();
+}
+
+const dl = [
+  {n: 'googlechrome.dmg', s: 236, age: 210, app: 'Google Chrome', inst: true}, {n: 'zoomusInstallerFull.pkg', s: 98, age: 400, app: 'zoom.us', inst: true},
+  {n: 'Telegram-macOS-11.2.dmg', s: 142, age: 25, app: 'Telegram', inst: true}, {n: 'Skype-8.99.dmg', s: 171, age: 520, inst: true},
+  {n: T('Фото с юбилея.zip'), s: 410, age: 118}, {n: T('Сериал 1 серия.mp4'), s: 1480, age: 190}, {n: T('Выписка_2025.pdf'), s: .4, age: 300},
+  {n: T('Билеты Москва—Сочи.pdf'), s: .2, age: 2}, {n: T('инструкция-мультиварка.pdf'), s: 7.8, age: 610}, {n: T('Договор аренды.docx'), s: .09, age: 1}];
+let dlDays = 90;
+const dlOld = f => f.age > dlDays;
+const dlAgo = d => d < 1 ? T('сегодня') : d < 2 ? T('вчера') : d < 31 ? T('{0} дн. назад', d) : d < 365 ? T('{0} мес. назад', Math.floor(d / 30)) : T('{0} г. назад', Math.floor(d / 365));
+function deskDownloads(p) {
+  deskInit();
+  let filt = 'all';
+  const sel = new Set();
+  const F = {all: [T('Всё'), () => true], inst: [T('Установщики'), f => f.inst], app: [T('Установлено'), f => f.app], old: [T('Давно'), dlOld], big: [T('Крупные'), f => f.s >= 100]};
+  const sugg = () => dl.filter(f => f.app || (f.inst && dlOld(f)));
+  tools(`<select class="ui-btn" id="dlD"><option value="30">${T('давно = месяц')}</option><option value="90" selected>${T('давно = 3 месяца')}</option><option value="180">${T('давно = полгода')}</option><option value="365">${T('давно = год')}</option></select>`);
+  $('#dlD').value = dlDays;
+  $('#dlD').onchange = e => { dlDays = +e.target.value; draw(); };
+  const draw = () => {
+    const rows = dl.filter(F[filt][1]).sort((a, b) => b.s - a.s);
+    const chosen = dl.filter(f => sel.has(f.n));
+    p.innerHTML = `<div class="row" style="margin-bottom:10px"><div class="seg">${Object.entries(F).map(([k, [t, fn]]) => `<button data-f="${k}" class="${k === filt ? 'on' : ''}">${t} ${dl.filter(fn).length}</button>`).join('')}</div>
+        <span class="grow"></span><button class="ui-btn" id="dlS">${T('Отметить предложенное ({0})', sugg().length)}</button></div>
+      <table class="t"><thead><tr><th></th><th>${T('Имя')}</th><th class="num">${T('Размер')}</th><th class="num">${T('Последний раз')}</th></tr></thead><tbody>${rows.map(f => `<tr><td><input type="checkbox" class="chk" data-n="${esc(f.n)}" ${sel.has(f.n) ? 'checked' : ''}></td>
+        <td>${esc(f.n)}${f.app ? ` <span class="badge" style="background:var(--ok)" title="${T('Похоже на «{0}» в Программах — догадка по имени', esc(f.app))}">${T('уже установлено')}</span>` : ''}${dlOld(f) ? T(' <span class="badge" style="background:var(--warn)">давно</span>') : ''}</td>
+        <td class="num">${mb(f.s)}</td><td class="num">${dlAgo(f.age)}</td></tr>`).join('') || T('<tr><td colspan="4" class="muted">Здесь пусто</td></tr>')}</tbody></table>
+      <div class="row" style="margin-top:12px"><b>${chosen.length ? `${T('Отмечено: {0}, {1}', chosen.length, mb(chosen.reduce((a, f) => a + f.s, 0)))}` : T('Ничего не отмечено')}</b><span class="grow"></span>
+        <button class="ui-btn red" id="dlT" ${chosen.length ? '' : 'disabled'}>${T('В Корзину…')}</button></div>
+      <p class="muted" style="font-size:12.5px">${T('Установщики после установки не нужны — само приложение уже в «Программах».')}</p>`;
+    $$('[data-f]', p).forEach(b => b.onclick = () => { filt = b.dataset.f; draw(); });
+    $$('[data-n]', p).forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.n) : sel.delete(c.dataset.n); draw(); });
+    $('#dlS').onclick = () => { sugg().forEach(f => sel.add(f.n)); draw(); };
+    $('#dlT').onclick = () => {
+      chosen.forEach(f => { dl.splice(dl.indexOf(f), 1); deskLog.push({f, from: T('Загрузки'), to: T('Корзина'), t: T('сегодня {0}', hhmm()), trash: true}); });
+      sel.clear();
+      toast(`${T('В Корзине: {0} файл(ов), {1}', chosen.length, mb(chosen.reduce((a, f) => a + f.s, 0)))}`);
+      draw();
+    };
+  };
+  draw();
+}
+
+function deskJournal(p) {
+  deskInit();
+  tools('');
+  const draw = () => {
+    p.innerHTML = deskLog.length ? `<div class="list">${deskLog.map((e, i) => [e, i]).reverse().map(([e, i]) => `<div class="item"><span style="font-size:20px">${e.trash ? '🗑️' : '📥'}</span>
+        <div class="grow" style="min-width:0"><div class="ttl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.f.n)}</div><div class="meta">${e.from} → ${e.to} · ${e.t}</div></div>
+        ${e.undone ? T('<span class="muted">возвращено</span>') : `<button class="ui-btn" data-u="${i}">${T('Вернуть')}</button>`}</div>`).join('')}</div>`
+      : T('<div class="big-scan"><div style="font-size:48px">🕘</div><b>Журнал пуст</b><div class="muted">Разложите снимки на «Рабочем столе» — они появятся здесь.</div></div>');
+    $$('[data-u]', p).forEach(b => b.onclick = () => {
+      const e = deskLog[+b.dataset.u];
+      e.undone = true;
+      if (e.from === T('Загрузки')) dl.push(e.f); else { desk.files.push(e.f); if (e.f.g === 'shot') desk.inFolder = Math.max(0, desk.inFolder - 1); }
+      toast(`${T('«{0}» вернулся: {1}', e.f.n, e.from)}`);
+      draw();
+    });
+  };
+  draw();
+}
+
+/* ================= Time ================= */
+const TM_STD = ['#7a1027', '#e02b21', '#f7801f', '#f5c72e', '#1a803d'], TM_OVER = '#8f45db';
+const tm = {sec: 4 * 3600 + 47 * 60, run: true, goal: 8, stops: [...TM_STD], over: TM_OVER, awake: 'display', lock: true, idle: false, overlay: true, opacity: .92, login: true, fast: false};
+const tmHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+/** Цвет полоски для доли цели: 0…1 — по пяти точкам (бордовый → зелёный), больше 1 — переработка. */
+function tmColor(f) {
+  if (f > 1) return tm.over;
+  const x = Math.max(0, f) * 4, i = Math.min(3, Math.floor(x)), t = x - i, a = tmHex(tm.stops[i]), b = tmHex(tm.stops[i + 1]);
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`;
+}
+const tmClock = (s, sec = true) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = p2(Math.floor(s / 60) % 60); return sec ? `${h}:${m}:${p2(s % 60)}` : `${h}:${m}`; };
+const tmDur = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? (m ? T('{0} ч {1} мин', h, m) : T('{0} ч', h)) : T('{0} мин', m); };
+const tmBar = (f, h = 10, track = 'var(--track)') => `<div style="height:${h}px;border-radius:${h}px;background:${track};overflow:hidden"><div style="height:100%;width:${Math.min(100, Math.max(f > 0 ? 3 : 0, f * 100))}%;background:${tmColor(f)};border-radius:${h}px;transition:width .4s,background .4s"></div></div>`;
+const tmPlaque = () => { const f = tm.sec / (tm.goal * 3600); return `<div class="tmp" title="${T('Под курсором плашка непрозрачная')}" style="opacity:${tm.opacity};border-color:${tm.run ? tmColor(f) : 'rgba(255,255,255,.2)'};filter:saturate(${tm.run ? 1 : .35})"><button id="tmPP" title="${tm.run ? T('Пауза') : T('Продолжить')}">${tm.run ? '❚❚' : '▶'}</button>
+  <div style="width:122px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px;font-variant-numeric:tabular-nums">${tmClock(tm.sec)}</b><span style="font-size:10px;opacity:.75">${Math.round(f * 100)} %</span></div>${tmBar(f, 5, 'rgba(255,255,255,.16)')}</div></div>`; };
+function timeToday(p) {
+  tools(`<button class="ui-btn" id="tmRun"></button> <button class="ui-btn" id="tmFast"></button>`);
+  const draw = () => {
+    const f = tm.sec / (tm.goal * 3600), col = tmColor(f), over = f > 1, w = 84;
+    const x = f <= 1 ? w * f : w + 16 * Math.min((f - 1) / .5, 1);
+    const marks = [0, 2, 4, 6].filter(h => h < tm.goal - .7).concat(tm.goal);
+    $('#tmRun').textContent = tm.run ? T('Пауза') : T('Старт');
+    $('#tmFast').textContent = tm.fast ? T('Обычная скорость') : T('Перемотать день ⏩');
+    p.innerHTML = `<div class="tmdesk"><span class="muted" style="font-size:12px">${T('Так плашка висит поверх любых окон')}</span>${tmPlaque()}</div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0 10px"><div><div style="font-size:46px;font-weight:700;color:${col};font-variant-numeric:tabular-nums;line-height:1.1">${tmClock(tm.sec)}</div>
+      <div class="muted" style="font-size:15px">${T('из {0} · {1} %', tmDur(tm.goal * 3600), Math.round(f * 100))}</div></div></div>
+      ${tmBar(f, 16)}
+      <div style="position:relative;margin:14px 0 4px;height:30px"><div style="position:absolute;left:0;top:12px;width:${w}%;height:14px;border-radius:5px;background:linear-gradient(90deg,${tm.stops.join(',')})"></div><div style="position:absolute;left:calc(${w}% + 3px);right:0;top:12px;height:14px;border-radius:5px;background:${tm.over}"></div>
+      <div style="position:absolute;top:-2px;left:calc(${x}% - 6px);font-size:12px;transition:left .4s">▼</div></div>
+      <div style="position:relative;height:14px;font-size:11px" class="muted">${marks.map(h => `<span style="position:absolute;left:${w * h / tm.goal}%;transform:translateX(-50%)">${h}</span>`).join('')}<span style="position:absolute;left:${w + 8}%;transform:translateX(-50%);color:${tm.over}">${T('сверх цели')}</span></div>
+      <div class="cards" style="margin-top:14px"><div class="card"><div class="k">${over ? T('Сверх цели') : T('До цели')}</div><div class="v" style="font-size:18px${over ? ';color:' + tm.over : ''}">${tmDur(Math.abs(tm.goal * 3600 - tm.sec))}</div></div>
+      <div class="card"><div class="k">${T('Начало дня')}</div><div class="v" style="font-size:18px">9:05</div></div>
+      <div class="card"><div class="k">${T('Сон Mac')}</div><div class="v" style="font-size:18px">${tm.run && tm.awake !== 'off' ? (tm.awake === 'display' ? T('Экран не гаснет') : T('Mac не уснёт')) : T('Как обычно')}</div></div></div>`;
+    $('#tmPP').onclick = () => { tm.run = !tm.run; draw(); };
+  };
+  $('#tmRun').onclick = () => { tm.run = !tm.run; draw(); };
+  $('#tmFast').onclick = () => { tm.fast = !tm.fast; if (tm.fast) tm.run = true; draw(); };
+  draw();
+  every(() => { if (tm.run) { tm.sec += tm.fast ? 300 : 1; if (tm.sec > tm.goal * 3600 * 1.45) { tm.sec = 20 * 60; tm.fast = false; toast(T('Новый день — счёт с нуля')); } draw(); } }, 1000 / (tm.fast ? 4 : 1));
+}
+const tmDays = (() => {
+  const out = [], d = new Date(); d.setHours(0, 0, 0, 0);
+  for (let i = 29; i >= 1; i--) {
+    const day = new Date(d - i * 864e5), we = day.getDay() === 0 || day.getDay() === 6;
+    out.push({day, sec: we ? (Math.random() < .25 ? rnd(1, 3) * 3600 : 0) : rnd(4.5, 10) * 3600});
+  }
+  return out;
+})();
+function timeHistory(p) {
+  tools('');
+  const days = tmDays.concat({day: new Date(), sec: tm.sec}), goal = tm.goal * 3600, max = Math.max(goal * 1.25, ...days.map(x => x.sec));
+  const worked = days.filter(x => x.sec > 60), sum = worked.reduce((a, x) => a + x.sec, 0);
+  const W = 600, H = 190, bw = W / days.length;
+  p.innerHTML = `<div class="cards"><div class="card"><div class="k">${T('Всего')}</div><div class="v" style="font-size:18px">${tmDur(sum)}</div></div><div class="card"><div class="k">${T('В среднем за рабочий день')}</div><div class="v" style="font-size:18px">${tmDur(sum / worked.length)}</div></div>
+    <div class="card"><div class="k">${T('Цель выполнена')}</div><div class="v" style="font-size:18px">${worked.filter(x => x.sec >= goal).length} / ${worked.length}</div></div><div class="card"><div class="k">${T('С переработкой')}</div><div class="v" style="font-size:18px">${worked.filter(x => x.sec > goal + 59).length}</div></div></div>
+    <svg viewBox="0 0 ${W} ${H + 4}" style="width:100%;height:210px;margin:12px 0;background:var(--side);border-radius:10px;display:block">${days.map((x, i) => `<rect x="${i * bw + 2}" y="${H - x.sec / max * (H - 10)}" width="${bw - 4}" height="${x.sec / max * (H - 10)}" rx="3" fill="${tmColor(x.sec / goal)}"><title>${x.day.toLocaleDateString(LOCALE, {day: 'numeric', month: 'short'})}: ${tmDur(x.sec)}</title></rect>`).join('')}
+    <line x1="0" x2="${W}" y1="${H - goal / max * (H - 10)}" y2="${H - goal / max * (H - 10)}" stroke="var(--muted)" stroke-dasharray="5 4"/><text x="6" y="${H - goal / max * (H - 10) - 5}" style="font-size:11px;fill:var(--muted)">${T('цель {0}', tmDur(goal))}</text></svg>
+    <div class="list">${days.slice().reverse().filter(x => x.sec > 0).slice(0, 8).map((x, i) => `<div class="item"><span style="width:130px">${i === 0 ? T('Сегодня') : x.day.toLocaleDateString(LOCALE, {weekday: 'short', day: 'numeric', month: 'short'})}</span><span class="grow">${tmBar(x.sec / goal, 8)}</span><b style="width:92px;text-align:right;${x.sec > goal ? 'color:' + tm.over : ''}">${tmDur(x.sec)}</b></div>`).join('')}</div>`;
+}
+function timeSettings(p) {
+  tools('');
+  const names = [T('Начало дня'), '25 %', '50 %', '75 %', T('Цель')];
+  const draw = () => {
+    const prev = [.06, .25, .5, .75, 1, 1.2];
+    p.innerHTML = `<div class="list">
+      <div class="item" style="display:block"><div class="ttl" style="margin-bottom:8px">${T('Цель на день')}</div><div class="seg" id="tmGoal">${[6, 7, 8, 9, 10].map(h => `<button data-h="${h}" class="${h === tm.goal ? 'on' : ''}">${tmDur(h * 3600)}</button>`).join('')}</div>
+        <div class="meta" style="margin-top:6px">${T('Полоска заполняется к этой цели: чем ближе, тем «зеленее». Всё, что сверх неё за сутки, — цвет переработки.')}</div></div>
+      <div class="item" style="display:block"><div class="ttl" style="margin-bottom:8px">${T('Цвета полоски')}</div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px">${prev.map(f => `<div>${tmBar(f, 8)}<div class="muted" style="font-size:11px;text-align:center;margin-top:3px">${tmClock(f * tm.goal * 3600, false)}</div></div>`).join('')}</div>
+        <div class="row" style="flex-wrap:wrap;gap:12px">${names.map((n, i) => `<label class="row" style="gap:6px;font-size:13px"><input type="color" data-i="${i}" value="${tm.stops[i]}">${n}</label>`).join('')}<label class="row" style="gap:6px;font-size:13px"><input type="color" data-i="over" value="${tm.over}">${T('Сверх цели')}</label>
+        <button class="ui-btn" id="tmStd">${T('Вернуть стандартные')}</button></div></div>
+      <div class="item"><span class="grow">${T('Пока идёт счётчик')}<div class="meta">${T('Как при просмотре видео «картинка в картинке»: пока идёт счётчик, экран не гаснет и Mac не засыпает.')}</div></span><select id="tmAwake"><option value="display">${T('Экран не гаснет')}</option><option value="system">${T('Экран гаснет, Mac не спит')}</option><option value="off">${T('Не мешать сну')}</option></select></div>
+      ${[['lock', T('Пауза, когда экран заблокирован')], ['idle', T('Пауза, если вас нет за Mac'), T('время бездействия не засчитывается')], ['overlay', T('Показывать плашку')], ['login', T('Запускать при входе в систему'), T('включено сразу — счётчик стартует вместе с Mac')]].map(([k, a, m]) => `<label class="item" style="cursor:pointer"><span class="grow">${a}${m ? `<div class="meta">${m}</div>` : ''}</span><input type="checkbox" class="switch" data-k="${k}" ${tm[k] ? 'checked' : ''}></label>`).join('')}
+      <div class="item" style="display:block"><div class="row" style="gap:10px;flex-wrap:wrap"><span class="grow">${T('Прозрачность плашки')}<div class="meta">${T('Под курсором плашка становится непрозрачной — наведите на неё.')}</div></span>
+        <input type="range" id="tmOpacity" min="30" max="100" value="${Math.round(tm.opacity * 100)}" style="width:160px"><b id="tmOpacityV" style="width:44px;text-align:right;font-variant-numeric:tabular-nums">${Math.round(tm.opacity * 100)} %</b></div>
+        <div class="tmdesk" id="tmPreview" style="margin-top:10px">${tmPlaque()}</div></div></div>`;
+    $('#tmAwake').value = tm.awake;
+    $('#tmAwake').onchange = e => { tm.awake = e.target.value; };
+    $$('#tmGoal button').forEach(b => b.onclick = () => { tm.goal = +b.dataset.h; draw(); toast(T('Цель на день — {0}', tmDur(tm.goal * 3600))); });
+    $$('input[type=color]', p).forEach(c => c.oninput = () => { if (c.dataset.i === 'over') tm.over = c.value; else tm.stops[+c.dataset.i] = c.value; clearTimeout(c._t); c._t = setTimeout(draw, 250); });
+    $('#tmStd').onclick = () => { tm.stops = [...TM_STD]; tm.over = TM_OVER; draw(); };
+    $$('input[data-k]', p).forEach(c => c.onchange = () => { tm[c.dataset.k] = c.checked; });
+    $('#tmOpacity').oninput = e => { tm.opacity = e.target.value / 100; $('#tmOpacityV').textContent = `${e.target.value} %`; $('#tmPreview .tmp').style.opacity = tm.opacity; };
+    $('#tmPP').onclick = () => { tm.run = !tm.run; draw(); };
+  };
+  draw();
+}
+
+/* ================= Launcher ================= */
+const running = new Set(['local.wifimom', 'local.clipmom']);
+function launcherMain(p) {
+  tools('');
+  const list = TOOLS.filter(t => t.id !== 'launcher');
+  const draw = () => {
+    p.innerHTML = `<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${list.map((t, i) => `<button class="card" data-i="${i}" style="border:0;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:flex-start">
+      <img src="img/${t.id}.png" alt="" style="width:44px;height:44px;border-radius:11px"><div style="flex:1;min-width:0"><div style="font-weight:700">${t.name.replace('Mom', '')} <span class="dot ${running.has(t.bid) ? 'on' : ''}" title="${running.has(t.bid) ? T('запущено') : ''}"></span></div><div class="s" style="font-size:12px;color:var(--ink2)">${t.tag}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="muted" style="font-size:11px">${i < 10 ? `⌘${(i + 1) % 10}` : ''}</span><span class="lbtn ${running.has(t.bid) ? 'run' : ''}">${running.has(t.bid) ? T('Показать') : T('Открыть')}</span></div></div></button>`).join('')}</div>
+      <p class="row" style="font-size:12.5px;margin:0 0 12px"><a href="https://github.com/kitarasenka/moms-tool-toys">GitHub</a><a href="https://t.me/marstut">${T('Telegram разработчика @marstut')}</a></p><p class="muted" style="font-size:12.5px">${T('Зелёная «Открыть» запускает приложение, и демо переключится на него. У уже запущенных кнопка синяя — «Показать».')}</p>`;
+    $$('[data-i]', p).forEach(b => b.onclick = () => { const t = list[b.dataset.i], was = running.has(t.bid); running.add(t.bid); draw(); toast(was ? T('Показываем {0}…', t.name) : T('Открываем {0}…', t.name)); later(() => selectTool(t.id), 700); });
+  };
+  draw();
+}
+
+/* ================= registry ================= */
+const TOOLS = [
+  {id: 'wifimom', bid: 'local.wifimom', name: 'Wifi', tag: T('Домашний Wi-Fi'), blurb: T('Отвечает на вечный вопрос «почему тормозит интернет»: виноват Wi-Fi дома или провайдер.'),
+    pts: [T('Пингует роутер и интернет одновременно — и сразу видно, где сбой'), T('У каждого сбоя — причина и совет: слабый сигнал, роуминг, потери'), T('Карта покрытия: отметьте точки на плане квартиры'), T('Кто сейчас в сети: устройства с производителем и вашими подписями'), T('Замер скорости и задержки под нагрузкой')],
+    secs: [[T('Обзор'), wifiOverview, T('<b>Нажмите «Сымитировать сбой Wi-Fi»</b> — синяя линия (роутер) взлетит, и Wifi скажет, что дело в Wi-Fi. При сбое провайдера роутер в порядке, а розовая линия — нет.')],
+      [T('События'), wifiEvents, T('Каждый сбой записывается с подробностями и подсказкой, что делать. Сымитируйте сбой в «Обзоре» — он появится здесь.')],
+      [T('Устройства'), wifiDevices, T('Устройства приходят и уходят из сети сами. <b>Щёлкните по имени</b>, чтобы подписать устройство.')],
+      [T('Карта покрытия'), wifiMap, T('<b>Щёлкайте по плану квартиры</b> — туда, где стоите с ноутбуком. Цвет покажет, где сигнал хороший, а где будут сбои.')],
+      [T('Скорость'), wifiSpeed, T('<b>Запустите замер</b> — Wifi покажет скорость и задержку под нагрузкой (то, от чего «лагают» видеозвонки).')]]},
+  {id: 'perfmom', bid: 'local.perfmon.app', name: 'Perf', tag: T('Производительность'), blurb: T('Что сейчас грузит Mac, кто что запустил, что стартует само и не притаилось ли чего подозрительного.'),
+    pts: [T('Процессы со всеми цифрами: ЦП, память, сеть, диск'), T('Дерево процессов с суммами — сколько на самом деле ест браузер'), T('Автозагрузка: выключить службу так, чтобы не вернулась'), T('Проверка безопасности с объяснением каждого признака'), T('История нагрузки за 30 дней')],
+    secs: [[T('Обзор'), perfOverview, T('Живые графики: ядра процессора, память, сеть. Цифры обновляются каждую секунду.')],
+      [T('Процессы'), perfProcs, T('<b>Щёлкните по заголовку столбца</b>, чтобы отсортировать, и по строке — чтобы открыть инспектор процесса. Попробуйте поиск и фильтры.')],
+      [T('Дерево'), perfTree, T('<b>Раскройте Google Chrome</b> — у него десяток помощников, и суммы показывают, сколько браузер ест на самом деле.')],
+      [T('Автозагрузка'), perfStartup, T('<b>Переключатели</b> выключают автозапуск навсегда — служба не вернётся после перезагрузки. «Осиротевшие» службы можно удалить.')],
+      [T('Безопасность'), perfSecurity, T('Perf складывает признаки (нет подписи, запуск из «Загрузок», маскировка под системный процесс) и объясняет оценку. <b>«Доверять»</b> снимает пометку.')],
+      [T('История'), perfHistory, T('<b>Наведите на график</b> — увидите, кто грузил Mac в эти 5 минут.')]]},
+  {id: 'cleanermom', bid: 'local.cleanermom', name: 'Cleaner', tag: T('Уборка Mac'), blurb: T('Освобождает место без риска: удаляет только то, что приложения создадут заново, а ваши файлы отправляет в Корзину.'),
+    pts: [T('Умная очистка: кэши, журналы, временные файлы и Корзина одной кнопкой'), T('Кэши браузеров — история и пароли не трогаются'), T('Крупные и давно забытые файлы'), T('Удаление приложений вместе со следами'), T('Обслуживание: DNS, память, Spotlight, Quick Look')],
+    secs: [[T('Умная очистка'), cleanSmart, T('<b>Нажмите «Сканировать»</b>, потом «Очистить» — так это выглядит в настоящем приложении.')],
+      [T('Мусор'), cleanJunk, T('Всё найденное подробно: <b>снимайте и ставьте галочки</b>, сумма пересчитывается сразу.')],
+      [T('Крупные файлы'), cleanLarge, T('Фильтр по размеру и «не менялись год». Отметьте файл и отправьте его в Корзину.')],
+      [T('Деинсталлятор'), cleanUninst, T('Выберите приложение: Cleaner находит его настройки, кэши и контейнеры. Обратите внимание на Steam.')],
+      [T('Обслуживание'), cleanMaint, T('Мелкие починки, которые обычно делают командами в Терминале.')]]},
+  {id: 'diskmom', bid: 'local.diskmom', name: 'Disk', tag: T('Диски и место'), blurb: T('Показывает, что занимает место, находит одинаковые файлы и следит за подключёнными дисками.'),
+    pts: [T('Карта диска: кольцевая диаграмма с переходом внутрь'), T('Дубликаты по содержимому, одна копия остаётся всегда'), T('Все диски: место, формат, S.M.A.R.T., извлечение'), T('Удаление — только в Корзину и после подтверждения')],
+    secs: [[T('Карта диска'), diskMap, T('<b>Щёлкните по сектору</b>, чтобы заглянуть внутрь, по середине — чтобы вернуться. Наведите — увидите размер.')],
+      [T('Дубликаты'), diskDups, T('Нажмите <b>«Оставить самый новый»</b> — Disk отметит лишние копии. Попробуйте отметить все копии файла — не получится.')],
+      [T('Диски'), diskVols, T('Все подключённые диски с заполненностью и состоянием. Внешние можно извлечь.')]]},
+  {id: 'privacymom', bid: 'local.privacymom', name: 'Privacy', tag: T('Приватность'), blurb: T('Кто имеет доступ к камере, микрофону и файлам, включены ли они сейчас и что хранят браузеры.'),
+    pts: [T('Все разрешения приложений в одном месте — со сбросом'), T('Индикатор камеры и микрофона и журнал за неделю'), T('История, cookies и кэш браузеров'), T('Запомненные сети Wi-Fi — забыть лишние')],
+    secs: [[T('Разрешения'), privPerms, T('Выберите службу слева. <b>«Сбросить»</b> отзывает разрешение — приложение спросит снова, когда понадобится.')],
+      [T('Сейчас'), privNow, T('<b>Начните «видеозвонок»</b> — Privacy заметит включённые камеру и микрофон и запишет это в журнал.')],
+      [T('Браузеры'), privBrowsers, T('Чистить можно только закрытый браузер. <b>Закройте Chrome</b> и очистите что-нибудь.')],
+      [T('Сети Wi-Fi'), privWifi, T('Старые открытые сети лучше забыть — чтобы Mac не подключался к ним сам.')]]},
+  {id: 'batterymom', bid: 'local.batterymom', name: 'Battery', tag: T('Батарея'), blurb: T('Здоровье батареи, история заряда, кто тратит энергию и сколько осталось у мыши и наушников.'),
+    pts: [T('Здоровье, циклы, температура, мощность'), T('История заряда за сутки и неделю'), T('Какие приложения тратят больше энергии'), T('Заряд мыши, клавиатуры и AirPods'), T('Значок в строке меню; работает и на Mac без батареи')],
+    secs: [[T('Батарея'), batMain, T('<b>Подключите зарядку</b> кнопкой вверху — увидите, как меняется состояние и прогноз.')],
+      [T('История'), batHistory, T('Заряд за сутки или неделю и итоги по дням.')],
+      [T('Расход приложений'), batApps, T('Топ приложений по энергии; обновляется сам.')],
+      [T('Устройства'), batDevices, T('Bluetooth-устройства: мышь, клавиатура, наушники — и последний известный заряд отключённых.')]]},
+  {id: 'clipmom', bid: 'local.clipmom', name: 'Clip', tag: T('Буфер обмена'), blurb: T('Помнит всё, что вы копировали: текст, ссылки, картинки и файлы. Пароли — не помнит.'),
+    pts: [T('Всё скопированное — с поиском и фильтрами'), T('Быстрая панель ⇧⌘V из любого приложения'), T('Закрепление важного'), T('Может жить только в строке меню — без значка в Dock'), T('Пароли и менеджеры паролей не записываются'), T('Ничего не уходит в сеть')],
+    secs: [[T('История'), clipHistory, T('<b>Напишите что-нибудь и «скопируйте»</b> — запись появится наверху. А пароль из 1Password Clip не запишет.')],
+      [T('Панель ⇧⌘V'), clipPanel, T('Нажмите <b>⇧⌘V</b> прямо на этой странице — откроется панель. Выберите запись стрелками и ↩.')],
+      [T('Настройки'), clipSettings, T('Сколько хранить, какие приложения не записывать, автозапуск.')]]},
+  {id: 'helpmom', bid: 'local.helpmom', name: 'Help', tag: T('Позвать на помощь'), blurb: T('Одной кнопкой: понятный отчёт о Mac для помощника, звонок по FaceTime и шпаргалки на частые случаи.'),
+    pts: [T('Отчёт «что у меня за Mac и что с ним» со светофором простыми словами'), T('Скопировать, сохранить или отправить отчёт — серийный номер только по галочке'), T('Помощники: видеозвонок, сообщение, Telegram одной кнопкой'), T('Как показать экран через FaceTime — по шагам'), T('Шпаргалки: интернет, тормоза, мошеннические окна, раскладка, зависания'), T('Ничего не уходит в сеть само')],
+    secs: [[T('Отчёт о Mac'), helpReport, T('Светофор сверху говорит, всё ли в порядке. <b>Нажмите «Сделано»</b> у замечаний — и он станет зелёным. Галочка добавит серийный номер в отчёт.')],
+      [T('Позвать на помощь'), helpCall, T('<b>Нажмите «Видеозвонок»</b> или «Отправить отчёт». Добавьте своего помощника кнопкой «+ Помощник».')],
+      [T('Частые проблемы'), helpProblems, T('Выберите проблему слева. В «Приложение зависло» <b>нажмите «Завершить зависшее…»</b>.')]]},
+  {id: 'safetymom', bid: 'local.safetymom', name: 'Safety', tag: T('Проверка Mac'), blurb: T('Светофор безопасности: всё ли включено, есть ли резервная копия и откуда берутся окна «Ваш Mac заражён!».'),
+    pts: [T('11 проверок: обновления, FileVault, файрвол, Gatekeeper, Time Machine, пароль после сна…'), T('Каждый пункт простыми словами: что это значит и что сделать'), T('Сайты, которым разрешены уведомления, — спам видно сразу, запрет одной кнопкой'), T('Подозрительные расширения браузеров'), T('Прокси, DNS, файл hosts и профили — то, что меняют рекламные вирусы'), T('Ничего не меняет сам — только показывает и открывает нужную настройку')],
+    secs: [[T('Проверка'), safeChecks, T('<b>Нажмите «Открыть настройки»</b> у жёлтого или красного пункта — в настоящем приложении откроется нужное место в Системных настройках, а здесь пункт станет зелёным.')],
+      [T('Браузеры'), safeBrowsers, T('Окна «Ваш Mac заражён!» — это уведомления от сайтов. <b>Закройте Chrome и нажмите «Запретить все незнакомые»</b>. Вкладка «Расширения» покажет подозрительные дополнения.')],
+      [T('Сеть и профили'), safeNet, T('<b>Нажмите «Сымитировать рекламный вирус»</b> — так выглядят прокси, DNS и hosts после «бесплатного плеера» из интернета.')]]},
+  {id: 'keymom', bid: 'local.keymom', name: 'Key', tag: T('Раскладка'), blurb: T('Напечатали «ghbdtn» вместо «привет»? Одно нажатие — и слово исправлено, а раскладка переключена. Плюс язык в строке меню и предупреждение о Caps Lock.'),
+    pts: [T('⇧⌘ Пробел исправляет последнее слово или выделенный текст в любом приложении'), T('Нажали ещё раз — вернулось как было'), T('Раскладка сама переключается на нужный язык'), T('RU / EN в строке меню и у курсора при переключении'), T('Caps Lock: подсказка, а в поле пароля — заметное предупреждение'), T('Длинный текст можно исправить в окне и скопировать')],
+    secs: [[T('Как пользоваться'), keyGuide, T('Поле «печатает» в английской раскладке. <b>Нажмите ⇧⌘ Пробел</b> (или «Исправить») — абракадабра станет русским текстом, а индикатор вверху — RU. Нажмите ещё раз — вернётся как было.')],
+      [T('Исправить текст'), keyConvert, T('Для длинных текстов: <b>вставьте абракадабру</b> — исправленный вариант появится сразу. Направление определяется само.')],
+      [T('Индикатор и Caps Lock'), keyIndicator, T('<b>Щёлкните в поле пароля и нажмите Caps Lock</b> (или кнопку ⇪ вверху) — Key предупредит, что пароль может не подойти. ⌃ Пробел меняет раскладку.')],
+      [T('Настройки'), keySettings, T('Выберите другое сочетание — раздел «Как пользоваться» будет слушать уже его.')]]},
+  {id: 'desktopmom', bid: 'local.desktopmom', name: 'Desktop', tag: T('Порядок на столе'), blurb: T('Раскладывает снимки экрана по папкам месяцев, убирает со стола остальное и находит в Загрузках то, что уже не нужно. Ничего не удаляет насовсем — и всё можно вернуть.'),
+    pts: [T('Снимки экрана — в «Изображения › Снимки экрана» по месяцам'), T('Новые снимки можно сразу сохранять туда, а не на стол'), T('Остальное — по папкам «Документы», «Картинки», «Архивы»…'), T('Загрузки: установщики уже установленных приложений и давно забытые файлы'), T('Журнал: каждое действие можно отменить кнопкой «Вернуть»')],
+    secs: [[T('Рабочий стол'), deskMain, T('<b>Нажмите «Разложить снимки экрана»</b> — они улетят в папку, каждый в свой месяц. Включите «Новые снимки — сразу в папку» и сделайте снимок: стол останется чистым.')],
+      [T('Загрузки'), deskDownloads, T('Зелёная метка — похожее приложение уже установлено, и установщик не нужен. <b>«Отметить предложенное»</b> выберет лишнее; дальше — «В Корзину».')],
+      [T('Журнал'), deskJournal, T('Всё, что Desktop переложил или отправил в Корзину. <b>«Вернуть»</b> кладёт файл на старое место.')]]},
+  {id: 'timemom', bid: 'local.timemom', name: 'Time', tag: T('Время работы'), blurb: T('Маленький счётчик поверх окон: сколько вы сегодня работаете и сколько осталось до цели. Пока он идёт, Mac не засыпает — как при видео «картинка в картинке».'),
+    pts: [T('Полупрозрачная плашка-счётчик поверх всех окон: под курсором она чёткая, её можно перетащить'), T('Полоска до цели дня: от бордового через красный, оранжевый и жёлтый к тёмно-зелёному'), T('Перевалили за цель — полоска фиолетовая'), T('Пока идёт счёт, Mac не засыпает и экран не гаснет'), T('Пауза при блокировке экрана, сне или если вас нет за Mac'), T('История по дням с графиком и экспортом в CSV'), T('Запускается вместе с Mac')],
+    secs: [[T('Сегодня'), timeToday, T('<b>Нажмите «Перемотать день»</b> — посмотрите, как полоска из бордовой становится тёмно-зелёной, а после цели — фиолетовой. Наведите на плашку — она станет непрозрачной.')],
+      [T('История'), timeHistory, T('Цвет столбика — насколько день близок к цели. Наведите на столбик — увидите дату и время.')],
+      [T('Настройки'), timeSettings, T('<b>Выберите другую цель</b> или свои цвета — предпросмотр полоски обновится сразу. Внизу — прозрачность плашки.')]]},
+  {id: 'launcher', bid: '', name: "Mom's Tool Toys", tag: T('Общий запуск'), blurb: T('Одно окно со всеми инструментами: видно, что уже запущено, ⌘1…⌘9 и ⌘0 — открыть нужный.'),
+    pts: [T('Все инструменты в одном окне'), T('Зелёная кнопка «Открыть» — запустить, синяя «Показать» — вывести уже запущенное'), T('⌘1…⌘9 и ⌘0 — открыть с клавиатуры'), T('Ссылки на GitHub и Telegram разработчика — в шапке')],
+    secs: [[T('Инструменты'), launcherMain, T('<b>Нажмите «Открыть»</b> — демо переключится на это приложение.')]]},
+];
+
+/* ================= shell ================= */
+let curTool, curSec = 0;
+function selectTool(id, sec = 0, push = true) {
+  const t = TOOLS.find(x => x.id === id) || TOOLS[0];
+  curTool = t;
+  $$('#dock button').forEach(b => b.setAttribute('aria-selected', b.dataset.id === t.id));
+  $('#winTitle').textContent = t.name;
+  $('#side').innerHTML = `<div class="app"><img src="img/${t.id}.png" alt="">${t.name}</div>` + t.secs.map((s, i) => `<button data-s="${i}"><span>${s[0]}</span><kbd>⌘${i + 1}</kbd></button>`).join('');
+  $$('#side button').forEach(b => b.onclick = () => selectSec(+b.dataset.s));
+  $('#about').innerHTML = `<div class="tag">${t.tag}</div><h4>${t.name}</h4><p>${t.blurb}</p><ul>${t.pts.map(x => `<li>${x}</li>`).join('')}</ul>
+    <p class="note">${T('В демо — выдуманные данные.')} ${t.id === 'launcher' ? '' : `<a href="https://github.com/kitarasenka/moms-tool-toys/tree/main/${t.id}">${T('Подробнее о {0} →', t.name)}</a>`}</p>`;
+  selectSec(sec);
+  if (push) history.replaceState(null, '', '#' + t.id);
+}
+function selectSec(i) {
+  stopTimers(); clipKeyHandler = null;
+  curSec = i; const s = curTool.secs[i];
+  $$('#side button').forEach(b => b.classList.toggle('on', +b.dataset.s === i));
+  $('#secTitle').textContent = s[0];
+  $('#hint').innerHTML = '<span>💡</span><span>' + s[2] + '</span>';
+  const p = $('#pane'); p.scrollTop = 0; s[1](p);
+}
+$('#dock').innerHTML = TOOLS.map(t => `<button role="tab" data-id="${t.id}"><img src="img/${t.id}.png" alt="">${t.id === 'launcher' ? T('Запуск') : t.name}</button>`).join('');
+$$('#dock button').forEach(b => b.onclick = () => selectTool(b.dataset.id));
+document.addEventListener('keydown', e => { if (clipKeyHandler) clipKeyHandler(e); });
+selectTool(location.hash.slice(1), 0, false);
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (TOOLS.some(t => t.id === id) && id !== curTool.id) { selectTool(id, 0, false); $('#demo').scrollIntoView(); } });
+</script>
+<style>.cv-back{color:var(--ink2);text-decoration:none;font-size:14px}.cv-back:hover{color:var(--accent)}</style>
+<script>
+(() => {
+  const a = document.getElementById('cvBack');
+  a.textContent = LANG === 'ru' ? '← Кирилл Тарасенко · CV' : '← Kiryl Tarasenka · CV';
+  if (LANG === 'ru') a.href = '../?lang=ru';
+})();
+</script>
+</body>
+</html>

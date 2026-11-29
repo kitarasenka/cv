@@ -14,4 +14,11 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://kitarasenka.github.io/cv/?lang=ru"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kitarasenka.github.io/cv/"/>
   </url>
+  <url>
+    <loc>https://kitarasenka.github.io/cv/tools/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kitarasenka.github.io/cv/tools/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://kitarasenka.github.io/cv/tools/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kitarasenka.github.io/cv/tools/"/>
+  </url>
 </urlset>

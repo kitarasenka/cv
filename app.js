@@ -277,7 +277,7 @@ const SKILLS = [
 const STACK = [
   'React Native', 'TypeScript', 'React', 'Redux', 'MobX', 'Zustand', 'React Query',
   'Reanimated', 'React Navigation', 'GraphQL', 'Apollo', 'REST', 'WebSockets', 'Firebase',
-  'Node.js', 'Next.js', 'Electron', 'Swift', 'Kotlin', 'Objective-C', 'Unity', 'Fastlane',
+  'Node.js', 'Next.js', 'Electron', 'Swift', 'SwiftUI', 'Kotlin', 'Objective-C', 'Unity', 'Fastlane',
   'Jest', 'Detox', 'Telegram Mini Apps', 'Claude Code',
 ];
 
@@ -542,6 +542,27 @@ const PRODUCTS = [
     text: {
       ru: 'Десктопный Git-клиент: граф коммитов в центре, консоль со всеми реальными git-командами.',
       en: 'A desktop Git client: the commit graph front and centre, plus a console showing every real git command it runs.',
+    },
+  },
+  {
+    // Страница tools/ — копия лендинга из ~/projects/moms-tool-toys/docs: node scripts/sync-tools.mjs
+    id: 'momstools',
+    name: "Mom's Tool Toys",
+    image: 'tools/img/hero.jpg',
+    imagePosition: 'center 30%',
+    icon: 'assets/img/momstools-icon.png',
+    tags: ['Swift', 'SwiftUI', 'macOS', 'Open source'],
+    stats: [
+      { value: 12, label: { ru: 'приложений', en: 'apps' } },
+      { value: 6, label: { ru: 'языков', en: 'languages' } },
+    ],
+    links: [
+      { label: { ru: 'Живое демо', en: 'Live demo' }, href: 'tools/', internal: true },
+      { label: 'GitHub', href: 'https://github.com/kitarasenka/moms-tool-toys' },
+    ],
+    text: {
+      ru: 'Двенадцать нативных macOS-приложений для домашнего Mac и лаунчер к ним: Wi-Fi против провайдера, уборка, диски, приватность, батарея, буфер обмена, безопасность, раскладка. На странице каждое можно пощёлкать в интерактивном окне.',
+      en: 'Twelve native macOS apps for the home Mac plus a launcher: Wi-Fi vs. provider outages, cleanup, disks, privacy, battery, clipboard, security, keyboard layout. Each one can be tried in an interactive window on the page.',
     },
   },
   {
@@ -836,7 +857,9 @@ function renderProducts(lang) {
         ${metrics(p.stats, lang, 'metrics')}
         <ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
         <div class="links">
-          ${p.links.map((l) => `<a href="${l.href}" target="_blank" rel="noopener">${esc(l.label)} ${icon('arrow')}</a>`).join('')}
+          ${p.links.map((l) => (l.internal
+            ? `<a href="${l.href}${lang === 'en' ? '' : `?lang=${lang}`}">${esc(pick(l.label, lang))} ${icon('arrow')}</a>`
+            : `<a href="${l.href}" target="_blank" rel="noopener">${esc(pick(l.label, lang))} ${icon('arrow')}</a>`)).join('')}
         </div>
       </div>
     </article>`).join('');
