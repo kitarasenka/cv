@@ -190,6 +190,49 @@ main > :not(.carousel), .footer {
 }
 .orbit.is-dragging { transition: none; }
 .orbit.is-dragging, .orbit.is-dragging .island { cursor: grabbing; }
+
+/* The planet shares the carousel's sky and remains available to the preview. */
+.space-loader {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .75rem;
+  font-size: .9375rem;
+  font-weight: 500;
+  pointer-events: none;
+  animation: appear .25s .12s backwards;
+}
+.orbit .space-loader { position: absolute; inset: 0; }
+.space-loader svg {
+  width: min(84%, 22rem, 115cqh);
+  background: radial-gradient(ellipse closest-side, #86dfff80, transparent);
+  filter: drop-shadow(0 8px 15px #243d8c30);
+}
+.moon {
+  filter: drop-shadow(0 0 5px #fff);
+  animation: revolve 3s linear infinite;
+}
+.stars { animation: twinkle 1.4s ease-in-out infinite alternate; }
+.is-paused .space-loader { --loader-motion: paused; }
+.moon, .stars { animation-play-state: var(--loader-motion, running); }
+@keyframes revolve { to { stroke-dashoffset: -100; } }
+@keyframes twinkle { to { opacity: .4; } }
+@keyframes appear { from { opacity: 0; } }
+#island-progress {
+  width: 10rem;
+  height: .3rem;
+  appearance: none;
+  border: none;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--glass);
+}
+#island-progress::-webkit-progress-bar { background: transparent; }
+#island-progress::-webkit-progress-value { background: var(--accent); transition: width .2s; }
+#island-progress::-moz-progress-bar { background: var(--accent); }
+.is-loading :is(#islands, .orbit__path) { visibility: hidden; }
+.orbit:not(.is-loading) .space-loader { display: none; }
+.orbit:not(.is-loading) :is(#islands, .orbit__path) { animation: appear .35s; }
 .orbit__path {
   position: absolute;
   width: 78%;
@@ -417,7 +460,7 @@ main { overflow: clip; }
 .eyebrow { margin-bottom: 1rem; }
 .releases h2, .subsection--small { justify-content: center; }
 
-.btn, .links a, .product__media span, .email__copy, .preview button, .footer__links a {
+.btn, .links a, .email__copy, .preview button, .footer__links a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -427,7 +470,7 @@ main { overflow: clip; }
   font: 500 .9375rem/1.35 var(--sans);
   text-decoration: none;
 }
-.btn svg, .links svg, .email__copy svg, .footer__links svg, .preview svg, .product__media svg, .skill svg, .bot svg {
+.btn svg, .links svg, .email__copy svg, .footer__links svg, .preview button svg, .skill svg, .bot svg {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
@@ -444,7 +487,7 @@ main { overflow: clip; }
   gap: .75rem;
   margin-top: 1.5rem;
 }
-.hero__actions a, .contact__actions > a, .email, .product .links a, .stores a, .product__media span,
+.hero__actions a, .contact__actions > a, .email, .product .links a, .stores a,
 .preview button, .footer__links a, .back-top {
   background: var(--glass);
   color: var(--ink);
@@ -459,7 +502,7 @@ main { overflow: clip; }
   box-shadow: 0 6px 16px #1b326427;
 }
 .links a { font-size: .875rem; overflow-wrap: anywhere; }
-:is(.hero__actions, .contact__actions, .product, .stores, .footer) a:hover, .product__media:hover span {
+:is(.hero__actions, .contact__actions, .product, .stores, .footer) a:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 18px #1b326423;
 }
@@ -514,7 +557,6 @@ main { overflow: clip; }
 .product__media {
   display: grid;
   justify-items: center;
-  gap: 1.875rem;
   position: relative;
   padding: 0;
   border: 0;
@@ -525,8 +567,8 @@ main { overflow: clip; }
 .product__media::before, .hero__portrait::before {
   content: '';
   position: absolute;
-  inset: 29% 0 auto;
-  height: 26%;
+  inset: 35% 0 auto;
+  height: 32%;
   border: 1.5px solid var(--orbit-line);
   border-radius: 50%;
   transform: rotate(-10deg);
@@ -542,8 +584,6 @@ main { overflow: clip; }
   transition: transform .35s ease;
 }
 .product__media:hover .miniature { transform: translateY(-.45rem); }
-.product__media span { font-size: .8125rem; padding: .55rem 1rem; }
-.product__media svg { width: 1rem; }
 .product__name, .infra h4 { font-size: clamp(2rem, 4vw, 3.5rem); }
 #prod-batbus .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem .75rem; }
 .preview {
@@ -561,6 +601,11 @@ main { overflow: clip; }
 .preview h2 { font-size: 1.25rem; font-weight: 600; }
 .preview button, .footer__links a { width: 2.75rem; padding: 0; cursor: pointer; }
 .preview img { width: 100%; max-height: calc(90svh - 4.5rem); object-fit: contain; }
+.preview .space-loader, .preview__error { display: none; }
+.preview.is-loading .space-loader { display: grid; height: min(56vw, 58svh); }
+.preview .space-loader svg { width: min(42vw, 14rem, 50svh); }
+.preview.has-error .preview__error { display: block; padding: 2rem; text-align: center; }
+.preview:is(.is-loading, .has-error) img { display: none; }
 html:has(.preview[open]) { overflow: hidden; }
 
 /* Bots and technical skills */
@@ -761,7 +806,6 @@ html:has(.preview[open]) { overflow: hidden; }
   .product, .hero, .infra { text-align: center; gap: 1.5rem; }
   .hero__portrait, .product__media { width: min(86%, 22rem); margin-inline: auto; }
   .hero__portrait img, .miniature { width: min(58vw, 14rem); }
-  .product__media { gap: 1rem; }
   .eyebrow { justify-content: center; }
   .eyebrow::before { content: ''; height: 1px; width: 2.75rem; background: currentColor; opacity: .4; }
   .product__body, .hero__text, .infra > div { width: min(100%, 33rem); margin-inline: auto; }
@@ -900,4 +944,5 @@ html:has(.preview[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+  .moon, .stars, .space-loader, .orbit #islands, .orbit .orbit__path { animation: none !important; }
 }

@@ -68,9 +68,53 @@
   }
   </script>
   <link rel="preload" as="image" href="assets/islands/sky.webp">
-  <link rel="stylesheet" href="styles.css?v=sky-2">
+  <link rel="stylesheet" href="styles.css?v=sky-4">
 </head>
 <body id="top">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="planet" cx=".29" cy=".2" r=".85">
+        <stop stop-color="#c6fbff"/>
+        <stop offset=".28" stop-color="#67d8ff"/>
+        <stop offset=".59" stop-color="#488af9"/>
+        <stop offset=".83" stop-color="#503abb"/>
+        <stop offset=".96" stop-color="#30287e"/>
+        <stop offset="1" stop-color="#938bfa"/>
+      </radialGradient>
+      <linearGradient id="ring">
+        <stop stop-color="#ffbc64"/>
+        <stop offset=".45" stop-color="#fff5ba"/>
+        <stop offset="1" stop-color="#ffa162"/>
+      </linearGradient>
+      <path id="spark" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13"/>
+      <clipPath id="near-side"><rect y="116" width="360" height="116"/></clipPath>
+      <g id="satellite" fill="none" stroke-linecap="round">
+        <ellipse cx="180" cy="116" rx="150" ry="40" stroke="#fff" stroke-opacity=".65" stroke-width="1.5"/>
+        <ellipse class="moon" cx="180" cy="116" rx="150" ry="40" pathLength="100" stroke="#fffbe1" stroke-width="13" stroke-dasharray=".01 99.99"/>
+      </g>
+      <g id="planet-scene">
+        <g fill="white" class="stars">
+          <use href="#spark" x="74" y="66"/>
+          <use href="#spark" x="280" y="163"/>
+          <use href="#spark" transform="translate(253 26) scale(.6)"/>
+          <use href="#spark" transform="translate(101 200) scale(.55)"/>
+          <circle cx="43" cy="101" r="2"/><circle cx="119" cy="37" r="2.5"/>
+          <circle cx="310" cy="132" r="2"/><circle cx="240" cy="194" r="2.5"/>
+        </g>
+        <g transform="rotate(-19 180 116)">
+          <use href="#satellite"/>
+          <ellipse cx="180" cy="116" rx="127" ry="26" fill="none" stroke="url(#ring)" stroke-width="9"/>
+          <circle cx="180" cy="116" r="76" fill="url(#planet)"/>
+          <path d="M126 65Q180 81 234 65M109 92Q180 112 251 92M115 153Q180 175 245 153" fill="none" stroke="white" stroke-opacity=".16" stroke-width="8"/>
+          <path d="M109 137Q180 157 251 137" stroke="#201854" stroke-width="11" opacity=".24" fill="none"/>
+          <g clip-path="url(#near-side)">
+            <ellipse cx="180" cy="116" rx="127" ry="26" fill="none" stroke="url(#ring)" stroke-width="9"/>
+            <use href="#satellite"/>
+          </g>
+        </g>
+      </g>
+    </defs>
+  </svg>
   <header class="topbar">
     <a class="topbar__brand" href="#top">
       <img src="assets/photo.jpg" alt="" width="44" height="44">
@@ -102,7 +146,14 @@
   <main>
     <section class="carousel" aria-labelledby="carousel-title">
       <h1 id="carousel-title" data-i18n="carousel.title">My projects</h1>
-      <div class="orbit">
+      <div class="orbit is-loading">
+        <div class="space-loader" role="status">
+          <svg viewBox="0 0 360 232" aria-hidden="true">
+            <use href="#planet-scene"/>
+          </svg>
+          <label for="island-progress" data-i18n="carousel.loading"></label>
+          <progress id="island-progress" value="0"></progress>
+        </div>
         <div class="orbit__path" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div id="islands"></div>
       </div>
@@ -233,9 +284,14 @@
         </button>
       </form>
     </header>
+    <div class="space-loader" role="status">
+      <svg viewBox="0 0 360 232" aria-hidden="true"><use href="#planet-scene"/></svg>
+      <span data-i18n="projects.loading"></span>
+    </div>
+    <p class="preview__error" role="status" data-i18n="projects.error"></p>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=sky-2"></script>
+  <script src="app.js?v=sky-4"></script>
 </body>
 </html>

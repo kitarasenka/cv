@@ -25,6 +25,7 @@ const UI = {
     'nav.projects': 'Проекты',
     'nav.about': 'Обо мне',
     'carousel.title': 'Мои проекты',
+    'carousel.loading': 'Загружаем острова',
     'carousel.open': 'Открыть проект',
     'carousel.details': 'Подробнее',
     'carousel.prev': 'Предыдущий проект',
@@ -55,6 +56,8 @@ const UI = {
     'exp.stores': 'В сторах',
     'projects.title': 'Свои проекты',
     'projects.preview': 'Открыть превью',
+    'projects.loading': 'Загружаем превью',
+    'projects.error': 'Не удалось загрузить превью. Попробуйте открыть его ещё раз.',
     'projects.close': 'Закрыть превью',
     'footer.top': 'Наверх',
     'projects.lead': 'Сам придумываю, разрабатываю и поддерживаю приложения, игры и ботов.',
@@ -80,6 +83,7 @@ const UI = {
     'nav.projects': 'Projects',
     'nav.about': 'About',
     'carousel.title': 'My projects',
+    'carousel.loading': 'Loading islands',
     'carousel.open': 'Open project',
     'carousel.details': 'Details',
     'carousel.prev': 'Previous project',
@@ -110,6 +114,8 @@ const UI = {
     'exp.stores': 'In the stores',
     'projects.title': 'Personal projects',
     'projects.preview': 'View preview',
+    'projects.loading': 'Loading preview',
+    'projects.error': 'Couldn’t load the preview. Try opening it again.',
     'projects.close': 'Close preview',
     'footer.top': 'Back to top',
     'projects.lead': 'I design, build and maintain these apps, games and bots myself.',
@@ -753,7 +759,6 @@ const pick = (value, lang) => (typeof value === 'object' ? value[lang] : value);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const ICONS = {
-  expand: '<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
   people: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m1-17a4 4 0 0 1 0 8m1 3q4 1 4 6"/>',
   layers: '<path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
   phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
@@ -935,6 +940,25 @@ function productUrl(link, lang) {
   return link.internal && lang !== 'en' ? link.href + '?lang=' + lang : link.href;
 }
 
+function loadIslands(orbit) {
+  const images = orbit.querySelectorAll('.island img');
+  const progress = $('#island-progress');
+  progress.max = images.length;
+  const reveal = () => orbit.classList.remove('is-loading');
+  // A stalled request shouldn't keep the other projects hidden.
+  const timeout = setTimeout(reveal, 5000);
+  images.forEach((image) => {
+    const settled = () => {
+      progress.value++;
+      if (progress.value === progress.max) {
+        clearTimeout(timeout);
+        reveal();
+      }
+    };
+    image.decode().then(settled, settled);
+  });
+}
+
 function initCarousel() {
   const scene = $('.carousel');
   const orbit = $('.orbit');
@@ -958,6 +982,7 @@ function initCarousel() {
     $('#islands').append(item);
     return item;
   });
+  loadIslands(orbit);
   const dots = PRODUCTS.map((p, i) => {
     const dot = document.createElement('button');
     dot.type = 'button';
@@ -1085,7 +1110,6 @@ function renderProducts(lang) {
       <button type="button" class="product__media" data-preview="${p.id}" aria-haspopup="dialog"
         aria-label="${esc(UI[lang]['projects.preview'])} · ${esc(pick(p.name, lang))}">
         <img class="miniature" src="assets/islands/${p.id}.webp" alt="" width="800" height="800" loading="lazy">
-        <span>${icon('expand')}${esc(UI[lang]['projects.preview'])}</span>
       </button>
       <div class="product__body">
         <h3 class="product__name">${esc(pick(p.name, lang))}</h3>
@@ -1103,12 +1127,20 @@ function renderProducts(lang) {
 
 function initPreview() {
   const dialog = $('.preview');
-  const image = new Image();
   $('#products-list').addEventListener('click', (event) => {
     const button = event.target.closest('[data-preview]');
     if (!button) return;
     const project = PRODUCTS.find((p) => p.id === button.dataset.preview);
     $('#preview-name').textContent = pick(project.name, currentLang);
+    dialog.querySelector('img')?.remove();
+    dialog.classList.remove('has-error');
+    dialog.classList.add('is-loading');
+    const image = new Image();
+    image.onload = image.onerror = () => {
+      if (!image.isConnected) return;
+      dialog.classList.remove('is-loading');
+      dialog.classList.toggle('has-error', !image.naturalWidth);
+    };
     image.src = project.image;
     image.alt = pick(project.name, currentLang);
     dialog.append(image);
