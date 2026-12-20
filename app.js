@@ -1,13 +1,13 @@
-// Всё содержимое сайта — здесь. Чтобы поменять текст или добавить проект,
+// Здесь хранится содержимое сайта. Чтобы поменять текст или добавить проект,
 // правь только эти блоки: HTML и стили трогать не нужно.
 
-// CV пока только на английском — обе кнопки отдают его. Появится RU-версия — поменяй ru.
+// Обе кнопки пока отдают английский CV. Когда появится русский, поменяй ru.
 const CV = {
   ru: 'cv/Kiryl_Tarasenka_CV_EN.pdf',
   en: 'cv/Kiryl_Tarasenka_CV_EN.pdf',
 };
 
-// Пустая строка — кнопка не показывается.
+// Кнопка скрыта, если строка пустая.
 const CONTACTS = {
   telegram: 'marstut',
   email: 'tarasenka.kiryl@gmail.com',
@@ -23,6 +23,15 @@ const UI = {
     'nav.skills': 'Навыки',
     'nav.experience': 'Опыт',
     'nav.projects': 'Проекты',
+    'nav.about': 'Обо мне',
+    'carousel.title': 'Мои проекты',
+    'carousel.open': 'Открыть проект',
+    'carousel.details': 'Подробнее',
+    'carousel.prev': 'Предыдущий проект',
+    'carousel.next': 'Следующий проект',
+    'carousel.all': 'Все проекты',
+    'carousel.pause': 'Остановить анимацию',
+    'carousel.play': 'Включить анимацию',
     'nav.contact': 'Контакты',
     'hero.name': 'Кирилл Тарасенко',
     'hero.role': 'Senior React Native Engineer',
@@ -37,15 +46,18 @@ const UI = {
     'apps.title': 'Приложения в сторах',
     'apps.did': 'Что сделал',
     'apps.team': 'Команда',
-    'apps.note': 'Рейтинги и установки — из App Store и Google Play на сентябрь 2026.',
+    'apps.note': 'Данные о рейтингах и установках взяты из App Store и Google Play в сентябре 2026 года.',
     'skills.title': 'Навыки',
-    'skills.where': 'Где',
+    'skills.where': 'Проекты',
     'skills.stack': 'Стек',
     'exp.title': 'Коммерческий опыт',
-    'exp.lead': 'Клиенты EPAM под NDA, поэтому вместо названий — отрасль. Подробности — в CV.',
+    'exp.lead': 'Из-за NDA я указал только отрасли клиентов EPAM. Подробнее о моей работе можно прочитать в CV.',
     'exp.stores': 'В сторах',
     'projects.title': 'Свои проекты',
-    'projects.lead': 'Сам проектирую, разрабатываю и поддерживаю эти проекты. BatBus работает по платной подписке.',
+    'projects.preview': 'Открыть превью',
+    'projects.close': 'Закрыть превью',
+    'footer.top': 'Наверх',
+    'projects.lead': 'Сам придумываю, разрабатываю и поддерживаю приложения, игры и ботов.',
     'pets.projects': 'пет-проектов',
     'pets.users': 'пользователей BatBus',
     'pets.services': 'сервисов на своей PaaS',
@@ -56,8 +68,8 @@ const UI = {
     'contact.copy': 'Скопировать email',
     'contact.copied': 'Email скопирован',
     'footer.text': 'Кирилл Тарасенко · Батуми',
-    'meta.title': 'Кирилл Тарасенко — Senior React Native Engineer',
-    'meta.description': 'Кирилл Тарасенко — Senior React Native Engineer, 9+ лет. Тимлид Pulsebit (1M+ установок), Mustread и CleverMe; 15 коммерческих iOS- и Android-приложений.',
+    'meta.title': 'Кирилл Тарасенко | Senior React Native Engineer',
+    'meta.description': 'Кирилл Тарасенко разрабатывает приложения и игры. Среди его проектов Qoobiq, BatBus, Twig, Сад-призрак и Mom’s Tool Toys. Более 9 лет в разработке.',
   },
   en: {
     'nav.label': 'Sections',
@@ -66,6 +78,15 @@ const UI = {
     'nav.skills': 'Skills',
     'nav.experience': 'Experience',
     'nav.projects': 'Projects',
+    'nav.about': 'About',
+    'carousel.title': 'My projects',
+    'carousel.open': 'Open project',
+    'carousel.details': 'Details',
+    'carousel.prev': 'Previous project',
+    'carousel.next': 'Next project',
+    'carousel.all': 'All projects',
+    'carousel.pause': 'Pause animation',
+    'carousel.play': 'Play animation',
     'nav.contact': 'Contact',
     'hero.name': 'Kiryl Tarasenka',
     'hero.role': 'Senior React Native Engineer',
@@ -82,13 +103,16 @@ const UI = {
     'apps.team': 'Team',
     'apps.note': 'Ratings and installs from the App Store and Google Play, September 2026.',
     'skills.title': 'Skills',
-    'skills.where': 'Where',
+    'skills.where': 'Projects',
     'skills.stack': 'Stack',
     'exp.title': 'Commercial experience',
     'exp.lead': 'EPAM clients are under NDA, so they are listed by industry. The CV has the details.',
     'exp.stores': 'In the stores',
     'projects.title': 'Personal projects',
-    'projects.lead': 'I design, build and maintain these projects on my own. BatBus runs on a paid subscription.',
+    'projects.preview': 'View preview',
+    'projects.close': 'Close preview',
+    'footer.top': 'Back to top',
+    'projects.lead': 'I design, build and maintain these apps, games and bots myself.',
     'pets.projects': 'personal projects',
     'pets.users': 'BatBus users',
     'pets.services': 'services on my own PaaS',
@@ -99,12 +123,12 @@ const UI = {
     'contact.copy': 'Copy email address',
     'contact.copied': 'Email copied',
     'footer.text': 'Kiryl Tarasenka · Batumi',
-    'meta.title': 'Kiryl Tarasenka — Senior React Native Engineer',
-    'meta.description': 'Kiryl Tarasenka — Senior React Native Engineer, 9+ years. Team lead on Pulsebit (1M+ installs), Mustread and CleverMe; 15 commercial iOS and Android apps.',
+    'meta.title': 'Kiryl Tarasenka | Senior React Native Engineer',
+    'meta.description': 'Kiryl Tarasenka builds mobile apps and games. Explore Qoobiq, BatBus, Twig, Ghost Garden and Mom’s Tool Toys, plus 9+ years of React Native experience.',
   },
 };
 
-// Цифры в первом экране. commercial и lead считаются сами из EXPERIENCE.
+// Статистика в разделе о себе. commercial и lead считаются сами из EXPERIENCE.
 const STATS = [
   { value: 9, suffix: '+', key: 'stats.years' },
   { value: 'commercial', key: 'stats.commercial' },
@@ -120,14 +144,14 @@ const PET_STATS = [
 ];
 
 // Главная витрина: коммерческие приложения в сторах, где я был тимлидом.
-// id совпадает с проектом в EXPERIENCE. Первая цифра в stats попадает в первый экран.
-// Рейтинги и установки — со страниц App Store / Google Play на 25.09.2026.
-// В Google Play CleverMe и Mustread больше нет — поэтому только App Store.
+// id совпадает с проектом в EXPERIENCE. Первая цифра в stats попадает в избранные релизы.
+// Рейтинги и установки взяты со страниц App Store / Google Play на 25.09.2026.
+// В Google Play CleverMe и Mustread больше нет, поэтому только App Store.
 const APPS = [
   {
     id: 'pulsebit',
     name: 'Pulsebit',
-    aka: { ru: 'раньше — Reflectio: AI Mood Tracker', en: 'formerly Reflectio: AI Mood Tracker' },
+    aka: { ru: 'Раньше называлось Reflectio: AI Mood Tracker', en: 'formerly Reflectio: AI Mood Tracker' },
     icon: 'assets/img/pulsebit-icon.jpg',
     kind: { ru: 'Health-tech · AI', en: 'Health-tech · AI' },
     stats: [
@@ -155,7 +179,7 @@ const APPS = [
   {
     id: 'mustread',
     name: 'Mustread',
-    aka: { ru: 'сейчас — Horror Games & Chat Stories', en: 'now Horror Games & Chat Stories' },
+    aka: { ru: 'Теперь называется Horror Games & Chat Stories', en: 'now Horror Games & Chat Stories' },
     icon: 'assets/img/mustread-icon.jpg',
     kind: { ru: 'Истории в чате', en: 'Chat stories' },
     stats: [
@@ -206,9 +230,10 @@ const APPS = [
   },
 ];
 
-// Навыки с доказательствами: where — id проектов из EXPERIENCE или PRODUCTS.
+// В where указаны id проектов из EXPERIENCE или PRODUCTS.
 const SKILLS = [
   {
+    symbol: 'people',
     title: { ru: 'Лидерство', en: 'Team leadership' },
     text: {
       ru: 'Тимлид на четырёх приложениях: архитектура, планирование спринтов, код-ревью, собеседования, менторинг джунов. Замещал лида в большой ретейл-программе.',
@@ -217,6 +242,7 @@ const SKILLS = [
     where: ['pulsebit', 'mustread', 'cleverme', 'faces', 'retail'],
   },
   {
+    symbol: 'layers',
     title: { ru: 'Архитектура и миграции', en: 'Architecture and migrations' },
     text: {
       ru: 'Переводил нативные приложения на React Native внутри живых продуктов (brownfield), работал с дизайн-системой и white label, переписывал legacy, строил модульную архитектуру.',
@@ -225,6 +251,7 @@ const SKILLS = [
     where: ['retail', 'fashion', 'sqvr', 'dbo-managers'],
   },
   {
+    symbol: 'phone',
     title: { ru: 'Нативный iOS и Android', en: 'Native iOS and Android' },
     text: {
       ru: 'Нативные модули и виджеты на Swift, Objective-C и Kotlin, подключённые к React Native.',
@@ -233,6 +260,7 @@ const SKILLS = [
     where: ['pulsebit', 'widgetio', 'habio'],
   },
   {
+    symbol: 'game',
     title: { ru: 'React Native + Unity', en: 'React Native + Unity' },
     text: {
       ru: 'Встраивал Unity-игры в React Native-приложения, делал мост между ними, сам написал игру на Unity.',
@@ -241,14 +269,16 @@ const SKILLS = [
     where: ['cleverme', 'mindmelt'],
   },
   {
+    symbol: 'pulse',
     title: { ru: 'ML в мобильных приложениях', en: 'ML in mobile apps' },
     text: {
       ru: 'Определение настроения и стресса по записям и пульсу пользователя, перенос лица с фото на видео через Firebase ML.',
-      en: 'Mood and stress detection from the user’s reflections and heart rate; putting a face from a photo onto video with Firebase ML.',
+      en: 'I used reflections and heart rate to detect mood and stress. I also used Firebase ML to transfer a face from a photo to a video.',
     },
     where: ['pulsebit', 'faces'],
   },
   {
+    symbol: 'card',
     title: { ru: 'Платежи, подписки, аналитика', en: 'Payments, subscriptions, analytics' },
     text: {
       ru: 'Платёжные шлюзы, встроенные покупки и подписки, аналитика (Firebase, Branch, AppsFlyer, UXCam), релизы в оба стора.',
@@ -257,6 +287,7 @@ const SKILLS = [
     where: ['hospitality', 'mustread', 'habio', 'synctuition', 'batbus'],
   },
   {
+    symbol: 'access',
     title: { ru: 'Доступность и UI', en: 'Accessibility and UI' },
     text: {
       ru: 'Скринридеры, клавиатура, динамический шрифт, тёмная и светлая темы. Библиотеки компонентов и плавные анимации на Reanimated и Lottie.',
@@ -265,9 +296,10 @@ const SKILLS = [
     where: ['fashion', 'habio', 'pulsebit'],
   },
   {
+    symbol: 'spark',
     title: { ru: 'AI-native разработка', en: 'AI-native development' },
     text: {
-      ru: 'Claude Code и GitHub Copilot — в ежедневной работе. С ними же в одиночку делаю свои продукты: от Telegram Mini App до десктопного Git-клиента.',
+      ru: 'Каждый день работаю с Claude Code и GitHub Copilot. С их помощью я разработал Telegram Mini App и десктопный Git-клиент.',
       en: 'Claude Code and GitHub Copilot are part of my daily work. With them I build my own products solo, from a Telegram Mini App to a desktop Git client.',
     },
     where: ['hospitality', 'batbus', 'twig'],
@@ -281,12 +313,12 @@ const STACK = [
   'Jest', 'Detox', 'Telegram Mini Apps', 'Claude Code',
 ];
 
-// Весь коммерческий опыт, от новых к старым. Длительность — в месяцах.
-// lead: true — был тимлидом (считается в первом экране).
+// Весь коммерческий опыт, от новых к старым. Длительность указана в месяцах.
+// lead: true отмечает работу тимлидом.
 const EXPERIENCE = [
   {
     company: 'EPAM Systems',
-    period: '2023 – 2026',
+    period: { ru: 'с 2023 по 2026', en: '2023 to 2026' },
     projects: [
       {
         id: 'fashion',
@@ -346,7 +378,7 @@ const EXPERIENCE = [
   },
   {
     company: 'Finstek',
-    period: '2022 – 2023',
+    period: { ru: 'с 2022 по 2023', en: '2022 to 2023' },
     projects: [
       {
         id: 'finstek',
@@ -364,7 +396,7 @@ const EXPERIENCE = [
   },
   {
     company: 'Wowmaking',
-    period: '2019 – 2022',
+    period: { ru: 'с 2019 по 2022', en: '2019 to 2022' },
     projects: [
       {
         id: 'pulsebit',
@@ -422,7 +454,7 @@ const EXPERIENCE = [
         role: { ru: 'Тимлид', en: 'Team lead' },
         lead: true,
         months: 3,
-        what: { ru: 'Лицо с фото на видео — как маски в TikTok.', en: 'A face from a photo on a video, like TikTok masks.' },
+        what: { ru: 'Приложение переносит лицо с фотографии на видео, как маски в TikTok.', en: 'A face from a photo on a video, like TikTok masks.' },
         did: {
           ru: 'Руководил командой, встроил ML-модели через Firebase ML, переделывал библиотеки под требования бизнеса.',
           en: 'Led the team, integrated ML models through Firebase ML and reworked libraries to fit business needs.',
@@ -458,7 +490,7 @@ const EXPERIENCE = [
   },
   {
     company: 'Qulix Systems',
-    period: '2017 – 2019',
+    period: { ru: 'с 2017 по 2019', en: '2017 to 2019' },
     projects: [
       {
         id: 'synctuition',
@@ -500,19 +532,39 @@ const EXPERIENCE = [
   },
 ];
 
-// showcase: true — продукт попадает в «Что я выпустил» в первом экране (с первой цифрой из stats).
+// Порядок в карусели и списке проектов совпадает. Иллюстрации лежат в assets/islands/<id>.webp.
 const PRODUCTS = [
+  {
+    id: 'qoobiq',
+    name: 'Qoobiq',
+    summary: {
+      ru: 'Онлайн-игра про недвижимость. Торгуйтесь на аукционах и открывайте бизнес с друзьями.',
+      en: 'An online real estate game. Bid on properties and start businesses with friends.',
+    },
+    image: 'assets/img/qoobiq.webp',
+    icon: 'assets/img/qoobiq-icon.webp',
+    tags: ['Browser', 'Multiplayer', 'Node.js', 'Socket.IO'],
+    stats: [{ value: 4, label: { ru: 'набора правил', en: 'rule presets' } }],
+    links: [{ label: 'qoobiq.go-coop.app', href: 'https://qoobiq.go-coop.app/' }],
+    text: {
+      ru: 'Настольная игра в браузере для компании друзей. Игроки покупают недвижимость на аукционах, заключают сделки и вместе развивают бизнес. Можно играть командами и настраивать правила каждой партии.',
+      en: 'A browser board game for friends. Players bid on properties, negotiate deals and build businesses together. Each group can play in teams and customize the rules for each game.',
+    },
+  },
   {
     id: 'batbus',
     showcase: true,
     name: 'BatBus',
+    summary: {
+      ru: 'Карта автобусов Батуми в Telegram. Следите за автобусом и получайте сигнал перед своей остановкой.',
+      en: 'A live bus map for Batumi in Telegram. Track your bus, plan a route and get a reminder before your stop.',
+    },
     image: 'assets/img/batbus.jpg',
-    imagePosition: 'center',
     icon: 'assets/img/batbus-icon.png',
     tags: ['Telegram Mini App', 'Maps', 'Subscriptions'],
     stats: [
-      // Пользователи, MAU/WAU и сессии — из админки BatBus (экран «Пользователи»), на 25.09.2026.
-      // null — метрика не показывается.
+      // Пользователи, MAU/WAU и сессии взяты из админки BatBus (экран «Пользователи»), на 25.09.2026.
+      // Метрика скрыта, если значение равно null.
       { value: 17186, label: { ru: 'пользователей всего', en: 'users all time' } },
       { value: 7585, label: { ru: 'пользователей в месяц (MAU)', en: 'monthly users (MAU)' } },
       { value: 2329, label: { ru: 'пользователей в неделю (WAU)', en: 'weekly users (WAU)' } },
@@ -532,6 +584,10 @@ const PRODUCTS = [
   {
     id: 'twig',
     name: 'Twig',
+    summary: {
+      ru: 'Git-клиент для macOS, Windows и Linux. Граф показывает историю веток, а консоль выводит команды Git.',
+      en: 'A Git client for macOS, Windows and Linux with a commit graph and a console showing every command.',
+    },
     image: 'assets/img/twig.webp',
     icon: 'assets/img/twig-icon.png',
     tags: ['Electron', 'React', 'macOS · Windows · Linux'],
@@ -545,11 +601,14 @@ const PRODUCTS = [
     },
   },
   {
-    // Страница tools/ — копия лендинга из ~/projects/moms-tool-toys/docs: node scripts/sync-tools.mjs
+    // Обновить копию лендинга в tools/ можно командой node scripts/sync-tools.mjs
     id: 'momstools',
     name: "Mom's Tool Toys",
+    summary: {
+      ru: '12 утилит для Mac. Проверяйте Wi‑Fi и батарею, освобождайте место на диске и защищайте данные.',
+      en: 'Twelve utilities for your Mac. Check your Wi‑Fi, free up disk space and keep an eye on battery health.',
+    },
     image: 'tools/img/hero.jpg',
-    imagePosition: 'center 30%',
     icon: 'assets/img/momstools-icon.png',
     tags: ['Swift', 'SwiftUI', 'macOS', 'Open source'],
     stats: [
@@ -568,7 +627,12 @@ const PRODUCTS = [
   {
     id: 'garden',
     name: { ru: 'Сад-призрак', en: 'Ghost Garden' },
+    summary: {
+      ru: 'Игра в браузере для одного или двоих. Сажайте деревья и защищайте сад от 25 волн насекомых.',
+      en: 'A browser game for one or two players. Plant trees and defend your garden against 25 waves of insects.',
+    },
     image: 'assets/img/garden.jpg',
+    icon: 'assets/img/garden-icon.png',
     tags: ['Tower defense', 'Browser', 'Co-op'],
     stats: [
       { value: 25, label: { ru: 'волн', en: 'waves' } },
@@ -584,6 +648,7 @@ const PRODUCTS = [
 
 const BOTS = [
   {
+    symbol: 'people',
     name: 'Mafia Club',
     handles: ['xcity_mafia_bot', 'clan_mafia_bot'],
     text: {
@@ -592,6 +657,7 @@ const BOTS = [
     },
   },
   {
+    symbol: 'card',
     name: 'TripPay',
     handles: ['trip_pay_me_bot'],
     text: {
@@ -600,6 +666,7 @@ const BOTS = [
     },
   },
   {
+    symbol: 'bell',
     name: 'All Notificator',
     handles: ['ftn_notificator_bot'],
     text: {
@@ -608,6 +675,7 @@ const BOTS = [
     },
   },
   {
+    symbol: 'shield',
     name: 'Captcha',
     handles: ['laba_captcha_bot'],
     text: {
@@ -616,6 +684,7 @@ const BOTS = [
     },
   },
   {
+    symbol: 'search',
     name: 'Searcher',
     handles: ['laboratorybar_batumi_bot'],
     text: {
@@ -624,6 +693,7 @@ const BOTS = [
     },
   },
   {
+    symbol: 'translate',
     name: 'Translator',
     handles: ['wh_translator_bot'],
     text: {
@@ -632,6 +702,7 @@ const BOTS = [
     },
   },
   {
+    symbol: 'swap',
     name: 'tg-dis-connector',
     handles: ['dis_tg_connector_bot'],
     text: {
@@ -640,6 +711,7 @@ const BOTS = [
     },
   },
   {
+    symbol: 'telegram',
     name: 'tg_poster',
     handles: ['bar_poster_bot'],
     text: {
@@ -648,6 +720,7 @@ const BOTS = [
     },
   },
   {
+    symbol: 'music',
     name: 'Tuna',
     handles: ['tuna_player_bot'],
     text: {
@@ -665,8 +738,8 @@ const INFRA = [
       { value: 'services', label: { ru: 'сервисов', en: 'services' } },
     ],
     text: {
-      ru: 'Своя PM2-панель: метрики, логи, автодеплой с git-пуша и отчёты в Телеграм. На ней живёт всё вышеперечисленное.',
-      en: 'My own PM2 panel: metrics, logs, auto-deploy on git push and reports to Telegram. Everything above runs on it.',
+      ru: 'Собрал панель для управления BatBus и ботами через PM2. Она показывает метрики и логи, разворачивает обновления после git push и присылает отчёты в Telegram.',
+      en: 'I built a PM2 dashboard to manage BatBus and my bots. It shows metrics and logs, deploys updates on git push and sends reports to Telegram.',
     },
   },
 ];
@@ -680,6 +753,22 @@ const pick = (value, lang) => (typeof value === 'object' ? value[lang] : value);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const ICONS = {
+  expand: '<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
+  people: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m1-17a4 4 0 0 1 0 8m1 3q4 1 4 6"/>',
+  layers: '<path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  game: '<path d="M8 5h8q4 0 5 5l1 6c.4 4-3 5-5 2l-2-3H9l-2 3c-2 3-5.4 2-5-2l1-6q1-5 5-5zM6 10h4M8 8v4m7-1h.1m2-2h.1"/>',
+  pulse: '<path d="M2 12h5l3-9 4 18 3-9h5"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h3"/>',
+  access: '<circle cx="12" cy="4" r="2"/><path d="M4 8q8 3 16 0m-8 2v5l-4 7m4-7 4 7"/>',
+  spark: '<path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9zM19 2v6m-3-3h6"/>',
+  bell: '<path d="M3 17h18l-2-4v-3a7 7 0 0 0-14 0v3zM10 20q2 3 4 0"/>',
+  shield: '<path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6"/>',
+  search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+  translate: '<path d="M2 5h12M8 2v3M5 9q2 5 7 7M12 5q-2 9-9 12M12 22l5-12 5 12m-8-4h6"/>',
+  swap: '<path d="M3 7h18l-5-5m5 15H3l5 5"/>',
+  music: '<path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/>',
+
   arrow: '<path d="M7 17 17 7M8 7h9v9" />',
   download: '<path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" />',
   telegram: '<path d="m21 4-3 16-6-5-3 3v-5l9-8-11 6-4-2z" />',
@@ -798,9 +887,9 @@ function renderSkills(lang) {
   const t = UI[lang];
   $('#skills-list').innerHTML = SKILLS.map((s) => `
     <article class="skill">
-      <h3>${esc(s.title[lang])}</h3>
+      <h3>${icon(s.symbol)}${esc(s.title[lang])}</h3>
       <p>${esc(s.text[lang])}</p>
-      <p class="skill__where"><span>${esc(t['skills.where'])}:</span>
+      <p class="skill__where"><span>${esc(t['skills.where'])}</span>
         ${s.where.map((id) => projectRef(id, lang)).filter(Boolean)
           .map((r) => `<a href="${r.href}">${esc(r.name)}</a>`).join('')}
       </p>
@@ -814,7 +903,7 @@ function renderExperience(lang) {
     <section class="exp__company">
       <header class="exp__co">
         <h3>${esc(c.company)}</h3>
-        <span>${esc(c.period)}</span>
+        <span>${esc(pick(c.period, lang))}</span>
       </header>
       <ol class="exp__list">
         ${c.projects.map((p) => {
@@ -842,33 +931,198 @@ function renderPetStats(lang) {
   $('#pet-stats').innerHTML = metrics(PET_STATS, lang, 'pet-stats__list');
 }
 
+function productUrl(link, lang) {
+  return link.internal && lang !== 'en' ? link.href + '?lang=' + lang : link.href;
+}
+
+function initCarousel() {
+  const scene = $('.carousel');
+  const orbit = $('.orbit');
+  const motion = $('#motion');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const count = PRODUCTS.length;
+  orbit.style.setProperty('--count', count);
+  let position = 0;
+  let paused = reduced.matches;
+
+  const islands = PRODUCTS.map((p, i) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'island';
+    item.style.setProperty('--index', i);
+    item.innerHTML = `<img alt="" draggable="false" src="assets/islands/${p.id}.webp" width="800" height="800"><span></span>`;
+    item.addEventListener('click', () => {
+      if (i === selected()) $('#project-detail').click();
+      else select(i);
+    });
+    $('#islands').append(item);
+    return item;
+  });
+  const dots = PRODUCTS.map((p, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.addEventListener('click', () => select(i));
+    $('#dots').append(dot);
+    return dot;
+  });
+
+  function selected() {
+    return ((position % count) + count) % count;
+  }
+
+  // Keep the angle continuous across the seam and take the shorter route.
+  function select(index) {
+    let delta = index - selected();
+    if (Math.abs(delta) > count / 2) delta -= Math.sign(delta) * count;
+    position += delta;
+    render();
+  }
+
+  function renderMotion() {
+    scene.classList.toggle('is-paused', paused);
+    const label = UI[currentLang][paused ? 'carousel.play' : 'carousel.pause'];
+    motion.setAttribute('aria-label', label);
+    motion.title = label;
+  }
+
+  function render() {
+    const lang = currentLang;
+    const active = selected();
+    const project = PRODUCTS[active];
+    orbit.style.setProperty('--turn', position / count + 'turn');
+    PRODUCTS.forEach((p, i) => {
+      const name = pick(p.name, lang);
+      const item = islands[i];
+      item.querySelector('span').textContent = name;
+      item.setAttribute('aria-label', i === active ? name + '. ' + UI[lang]['carousel.details'] : name);
+      item.classList.toggle('is-current', i === active);
+      dots[i].setAttribute('aria-label', name);
+      dots[i].setAttribute('aria-current', String(i === active));
+    });
+    $('#project-name').textContent = pick(project.name, lang);
+    $('#project-summary').textContent = project.summary[lang];
+    const link = project.links[0];
+    $('#project-link').href = productUrl(link, lang);
+    $('#project-link').target = link.internal ? '_self' : '_blank';
+    $('#project-link').rel = 'noopener';
+    $('#project-detail').href = '#prod-' + project.id;
+    renderMotion();
+  }
+
+  function step(direction) {
+    select(selected() + direction);
+  }
+  $('#prev').addEventListener('click', () => step(-1));
+  $('#next').addEventListener('click', () => step(1));
+  document.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!scene.contains(event.target) && (event.target !== document.body || scene.getBoundingClientRect().top < 0)) return;
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    step(event.key === 'ArrowRight' ? 1 : -1);
+    if (event.target.closest('.island')) islands[selected()].focus({ preventScroll: true });
+    if (event.target.closest('#dots')) dots[selected()].focus({ preventScroll: true });
+  });
+  let drag;
+  let swiped = false;
+  orbit.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    swiped = false;
+    drag = {
+      id: event.pointerId, x: event.clientX, y: event.clientY,
+      distance: Math.max(140, orbit.clientWidth * 0.4),
+    };
+    event.target.setPointerCapture(event.pointerId);
+  });
+  orbit.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = drag.x - event.clientX;
+    if (!swiped) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(event.clientY - drag.y)) return;
+      swiped = true;
+      // Read the interpolated angle if the user grabs a moving island.
+      const angle = getComputedStyle(orbit).getPropertyValue('--turn');
+      drag.from = angle.endsWith('deg') ? parseFloat(angle) * count / 360 : position;
+      orbit.classList.add('is-dragging');
+    }
+    const progress = drag.from + dx / drag.distance;
+    orbit.style.setProperty('--turn', progress / count + 'turn');
+  });
+  function finishDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    if (swiped) {
+      if (event.type === 'pointerup') {
+        const dx = drag.x - event.clientX;
+        const shift = dx / drag.distance;
+        const nudge = Math.abs(dx) >= 35 && Math.abs(shift) < 0.5;
+        position = Math.round(drag.from + (nudge ? Math.sign(dx) : shift));
+      }
+      orbit.classList.remove('is-dragging');
+      render();
+    }
+    drag = null;
+  }
+  orbit.addEventListener('pointerup', finishDrag);
+  orbit.addEventListener('pointercancel', finishDrag);
+  orbit.addEventListener('lostpointercapture', finishDrag);
+  orbit.addEventListener('click', (event) => {
+    if (swiped && event.detail) event.stopPropagation();
+  }, true);
+  motion.addEventListener('click', () => {
+    paused = !paused;
+    renderMotion();
+  });
+  reduced.addEventListener('change', () => {
+    paused = reduced.matches;
+    renderMotion();
+  });
+  return render;
+}
+
 function renderProducts(lang) {
   $('#products-list').innerHTML = PRODUCTS.map((p) => `
     <article class="product" id="prod-${p.id}">
-      <div class="product__media"${p.imagePosition ? ` style="--pos:${p.imagePosition}"` : ''}>
-        <img src="${p.image}" alt="" loading="lazy">
-      </div>
+      <button type="button" class="product__media" data-preview="${p.id}" aria-haspopup="dialog"
+        aria-label="${esc(UI[lang]['projects.preview'])} · ${esc(pick(p.name, lang))}">
+        <img class="miniature" src="assets/islands/${p.id}.webp" alt="" width="800" height="800" loading="lazy">
+        <span>${icon('expand')}${esc(UI[lang]['projects.preview'])}</span>
+      </button>
       <div class="product__body">
-        <h3 class="product__name">
-          ${p.icon ? `<img class="product__icon" src="${p.icon}" alt="" loading="lazy">` : ''}
-          ${esc(pick(p.name, lang))}
-        </h3>
+        <h3 class="product__name">${esc(pick(p.name, lang))}</h3>
         <p>${esc(p.text[lang])}</p>
         ${metrics(p.stats, lang, 'metrics')}
         <ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
         <div class="links">
           ${p.links.map((l) => (l.internal
-            ? `<a href="${l.href}${lang === 'en' ? '' : `?lang=${lang}`}">${esc(pick(l.label, lang))} ${icon('arrow')}</a>`
+            ? `<a href="${productUrl(l, lang)}">${esc(pick(l.label, lang))} ${icon('arrow')}</a>`
             : `<a href="${l.href}" target="_blank" rel="noopener">${esc(pick(l.label, lang))} ${icon('arrow')}</a>`)).join('')}
         </div>
       </div>
     </article>`).join('');
 }
 
+function initPreview() {
+  const dialog = $('.preview');
+  const image = new Image();
+  $('#products-list').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-preview]');
+    if (!button) return;
+    const project = PRODUCTS.find((p) => p.id === button.dataset.preview);
+    $('#preview-name').textContent = pick(project.name, currentLang);
+    image.src = project.image;
+    image.alt = pick(project.name, currentLang);
+    dialog.append(image);
+    dialog.showModal();
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
 function renderBots(lang) {
   $('#bots-list').innerHTML = BOTS.map((b) => `
     <article class="bot">
-      <h4>${esc(b.name)}</h4>
+      <h4>${icon(b.symbol)}${esc(b.name)}</h4>
       <p>${esc(b.text[lang])}</p>
       <div class="links">
         ${b.handles.map((h) => `<a href="https://t.me/${h}" target="_blank" rel="noopener">@${h} ${icon('arrow')}</a>`).join('')}
@@ -879,10 +1133,14 @@ function renderBots(lang) {
 function renderInfra(lang) {
   $('#infra-list').innerHTML = INFRA.map((n) => `
     <article class="infra">
-      <h4>${esc(n.name)}</h4>
-      <p>${esc(n.text[lang])}</p>
-      ${metrics(n.stats, lang, 'metrics')}
-      <ul class="tags">${n.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      <img class="miniature" src="assets/islands/nodex.webp" alt="" width="800" height="800" loading="lazy">
+      <div>
+        <h3 class="eyebrow">${esc(UI[lang]['infra.title'])}</h3>
+        <h4>${esc(n.name)}</h4>
+        <p>${esc(n.text[lang])}</p>
+        ${metrics(n.stats, lang, 'metrics')}
+        <ul class="tags">${n.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      </div>
     </article>`).join('');
 }
 
@@ -925,7 +1183,7 @@ function detectLang() {
     const saved = localStorage.getItem('lang');
     if (UI[saved]) return saved;
   } catch {}
-  // Английский — основной язык сайта, русский только по выбору.
+  // По умолчанию сайт открывается на английском.
   return 'en';
 }
 
@@ -956,6 +1214,7 @@ function setLang(lang) {
   $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('#cv-link').href = CV[lang];
 
+  renderCarousel();
   renderStats(lang);
   renderShowcase(lang);
   renderApps(lang);
@@ -996,5 +1255,35 @@ $$('.lang button').forEach((b) => b.addEventListener('click', () => {
   history.replaceState(null, '', url);
 }));
 
+function initNavigation() {
+  const menu = $('.topbar__menu');
+  const header = $('.topbar');
+  function toggle(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    header.classList.toggle('is-open', open);
+  }
+  menu.addEventListener('click', () => toggle(!header.classList.contains('is-open')));
+  document.addEventListener('click', (event) => {
+    if (header.classList.contains('is-open') && !menu.contains(event.target)) toggle(false);
+  });
+  header.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) toggle(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header.classList.contains('is-open')) {
+      toggle(false);
+      menu.focus();
+    }
+  });
+  function updateHeader() {
+    header.classList.toggle('is-scrolled', window.scrollY > 8);
+  }
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+}
+
+const renderCarousel = initCarousel();
+initNavigation();
+initPreview();
 setLang(detectLang());
 initCopy();
