@@ -35,8 +35,8 @@ const UI = {
     'carousel.play': 'Включить анимацию',
     'nav.contact': 'Контакты',
     'hero.name': 'Кирилл Тарасенко',
-    'hero.role': 'Senior React Native Engineer',
-    'hero.about': 'Делаю приложения для iOS и Android в медицине, торговле, банкинге и образовании. Руководил мобильными командами, переводил работающие нативные приложения на React Native и выпускал их в App Store и Google Play.',
+    'hero.role': 'Senior React Native разработчик и тимлид',
+    'hero.about': 'Разрабатываю приложения для iOS и Android на React Native и TypeScript. Руководил командой Pulsebit (более 1 млн установок в Google Play) и писал нативные модули на Swift и Kotlin. В EPAM помогал переводить приложения для ретейла на React Native.',
     'hero.location': 'Батуми, Грузия',
     'hero.cv': 'Скачать CV',
     'hero.write': 'Написать',
@@ -71,8 +71,9 @@ const UI = {
     'contact.copy': 'Скопировать email',
     'contact.copied': 'Email скопирован',
     'footer.text': 'Кирилл Тарасенко · Батуми',
-    'meta.title': 'Кирилл Тарасенко | Senior React Native Engineer',
-    'meta.description': 'Кирилл Тарасенко разрабатывает приложения и игры. Среди его проектов Qoobiq, BatBus, Twig, Сад-призрак и Mom’s Tool Toys. Более 9 лет в разработке.',
+    'meta.title': 'Senior React Native разработчик и тимлид — Кирилл Тарасенко',
+    'meta.description': 'Более 9 лет в мобильной разработке. 15 коммерческих проектов, 4 из них в роли тимлида. iOS, Android, TypeScript, Swift и Kotlin. Резюме и портфолио.',
+    'meta.keywords': 'Senior React Native разработчик, тимлид мобильной разработки, React Native Team Lead, резюме React Native разработчика, TypeScript, iOS, Android, Swift, Kotlin, миграция на React Native, Батуми, Грузия, Кирилл Тарасенко',
   },
   en: {
     'nav.label': 'Sections',
@@ -93,8 +94,8 @@ const UI = {
     'carousel.play': 'Play animation',
     'nav.contact': 'Contact',
     'hero.name': 'Kiryl Tarasenka',
-    'hero.role': 'Senior React Native Engineer',
-    'hero.about': 'I build iOS and Android apps across health tech, e-commerce, banking and education. I’ve led mobile teams, migrated live native apps to React Native and shipped to the App Store and Google Play.',
+    'hero.role': 'Senior React Native Developer & Team Lead',
+    'hero.about': 'I build iOS and Android apps with React Native and TypeScript. I led the team behind Pulsebit (1M+ installs on Google Play) and wrote native modules in Swift and Kotlin. At EPAM, I helped migrate retail apps to React Native.',
     'hero.location': 'Batumi, Georgia',
     'hero.cv': 'Download CV',
     'hero.write': 'Get in touch',
@@ -129,8 +130,9 @@ const UI = {
     'contact.copy': 'Copy email address',
     'contact.copied': 'Email copied',
     'footer.text': 'Kiryl Tarasenka · Batumi',
-    'meta.title': 'Kiryl Tarasenka | Senior React Native Engineer',
-    'meta.description': 'Kiryl Tarasenka builds mobile apps and games. Explore Qoobiq, BatBus, Twig, Ghost Garden and Mom’s Tool Toys, plus 9+ years of React Native experience.',
+    'meta.title': 'Senior React Native Developer & Team Lead | Kiryl Tarasenka',
+    'meta.description': 'Senior React Native Engineer with 9+ years of experience. 15 commercial projects, 4 as Team Lead. iOS, Android, TypeScript, Swift and Kotlin. CV and portfolio.',
+    'meta.keywords': 'Senior React Native Developer, React Native Team Lead, Senior Mobile Engineer, React Native Developer CV, TypeScript, iOS, Android, Swift, Kotlin, React Native migration, Batumi, Georgia, Kiryl Tarasenka',
   },
 };
 
@@ -1210,10 +1212,10 @@ function renderContacts(lang) {
 
 function detectLang() {
   const fromUrl = new URLSearchParams(location.search).get('lang');
-  if (UI[fromUrl]) return fromUrl;
+  if (Object.hasOwn(UI, fromUrl)) return fromUrl;
   try {
     const saved = localStorage.getItem('lang');
-    if (UI[saved]) return saved;
+    if (Object.hasOwn(UI, saved)) return saved;
   } catch {}
   // По умолчанию сайт открывается на английском.
   return 'en';
@@ -1221,20 +1223,38 @@ function detectLang() {
 
 let currentLang = 'en';
 
-const SITE_URL = 'https://kitarasenka.github.io/cv/';
-
-// Заголовок, description и canonical под язык: поисковик рендерит ?lang=ru отдельной страницей.
+// Адрес языковой версии берём из hreflang, без UTM-меток и якорей.
 function setMeta(lang) {
   const t = UI[lang];
+  const url = $(`link[hreflang="${lang}"]`).href;
   document.title = t['meta.title'];
-  $('meta[name="description"]').content = t['meta.description'];
+  $$('meta[property="og:title"], meta[name="twitter:title"]').forEach((tag) => {
+    tag.content = t['meta.title'];
+  });
+  $$('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach((tag) => {
+    tag.content = t['meta.description'];
+  });
+  $('meta[name="keywords"]').content = t['meta.keywords'];
+  $('meta[property="og:url"]').content = url;
+  $('meta[property="og:locale"]').content = lang === 'ru' ? 'ru_RU' : 'en_US';
+  $('meta[property="og:locale:alternate"]').content = lang === 'ru' ? 'en_US' : 'ru_RU';
+
   let canonical = $('link[rel="canonical"]');
   if (!canonical) {
     canonical = document.createElement('link');
     canonical.rel = 'canonical';
     document.head.append(canonical);
   }
-  canonical.href = lang === 'en' ? SITE_URL : `${SITE_URL}?lang=${lang}`;
+  canonical.href = url;
+
+  const profile = $('#profile');
+  const page = JSON.parse(profile.textContent);
+  page.url = url;
+  page.inLanguage = lang;
+  page.name = t['meta.title'];
+  page.description = t['meta.description'];
+  page.mainEntity.jobTitle = t['hero.role'];
+  profile.textContent = JSON.stringify(page);
 }
 
 function setLang(lang) {
