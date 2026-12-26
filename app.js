@@ -540,23 +540,55 @@ const EXPERIENCE = [
   },
 ];
 
+// Первую ссылку использует и кнопка «Открыть проект» в карусели.
+function gameLinks(href) {
+  return [
+    { label: { ru: 'Играть', en: 'Play' }, href, withLang: true },
+    { label: { ru: 'Обе игры на go-coop.app', en: 'Both games on go-coop.app' }, href: 'https://go-coop.app/', withLang: true },
+  ];
+}
+
 // Порядок в карусели и списке проектов совпадает. Иллюстрации лежат в assets/islands/<id>.webp.
 const PRODUCTS = [
   {
-    id: 'qoobiq',
-    name: 'Qoobiq',
+    id: 'foxes',
+    name: 'Foxes Inc.',
     summary: {
-      ru: 'Онлайн-игра про недвижимость. Торгуйтесь на аукционах и открывайте бизнес с друзьями.',
-      en: 'An online real estate game. Bid on properties and start businesses with friends.',
+      ru: 'Стратегия для 2–8 игроков. Торгуйтесь за недвижимость и заключайте союзы с соперниками.',
+      en: 'A strategy game for 2–8 players. Bid on properties and form alliances with rivals.',
     },
-    image: 'assets/img/qoobiq.webp',
-    icon: 'assets/img/qoobiq-icon.webp',
+    image: 'assets/img/foxes.webp',
+    icon: 'assets/img/foxes-icon.png',
     tags: ['Browser', 'Multiplayer', 'Node.js', 'Socket.IO'],
-    stats: [{ value: 4, label: { ru: 'набора правил', en: 'rule presets' } }],
-    links: [{ label: 'qoobiq.go-coop.app', href: 'https://qoobiq.go-coop.app/' }],
+    stats: [
+      { value: 2, suffix: '–8', label: { ru: 'игроков', en: 'players' } },
+      { value: 60, suffix: '–90', label: { ru: 'минут на партию', en: 'minutes per game' } },
+    ],
+    links: gameLinks('https://fox.go-coop.app/'),
     text: {
-      ru: 'Настольная игра в браузере для компании друзей. Игроки покупают недвижимость на аукционах, заключают сделки и вместе развивают бизнес. Можно играть командами и настраивать правила каждой партии.',
-      en: 'A browser board game for friends. Players bid on properties, negotiate deals and build businesses together. Each group can play in teams and customize the rules for each game.',
+      ru: 'Покупайте улицы на аукционах, стройте дома вместе с соперниками и договаривайтесь, как делить доход от аренды. Пригласите друзей по ссылке или попробуйте демо с ботами без регистрации.',
+      en: 'Buy streets at auction, build houses with rivals and negotiate how to split the rent. Invite friends with a link or try the demo against bots without signing up.',
+    },
+  },
+  {
+    id: 'garden',
+    name: { ru: 'Сад-призрак', en: 'Ghost Garden' },
+    summary: {
+      ru: 'Сажайте деревья и защищайте сад от насекомых. Играйте в одиночку или в команде до четырёх человек.',
+      en: 'Plant trees to defend your garden from waves of insects. Play solo or with up to three friends.',
+    },
+    image: 'assets/img/garden.jpg',
+    icon: 'assets/img/garden-icon.png',
+    tags: ['Tower defense', 'Browser', 'Co-op'],
+    stats: [
+      { value: 1, suffix: '–4', label: { ru: 'игрока', en: 'players' } },
+      { value: 10, label: { ru: 'садов', en: 'gardens' } },
+      { value: 30, label: { ru: 'волн', en: 'waves' } },
+    ],
+    links: gameLinks('https://garden.go-coop.app/'),
+    text: {
+      ru: 'Подбирайте деревья так, чтобы они усиливали друг друга и не подпускали насекомых к Древу жизни. В режиме «Бездна» волны продолжаются, пока держится оборона.',
+      en: 'Plant trees side by side so they strengthen each other and keep insects away from the Tree of Life. In the Abyss, the waves keep coming for as long as your defenses hold.',
     },
   },
   {
@@ -630,26 +662,6 @@ const PRODUCTS = [
     text: {
       ru: 'Двенадцать нативных macOS-приложений для домашнего Mac и лаунчер к ним: Wi-Fi против провайдера, уборка, диски, приватность, батарея, буфер обмена, безопасность, раскладка. На странице каждое можно пощёлкать в интерактивном окне.',
       en: 'Twelve native macOS apps for the home Mac plus a launcher: Wi-Fi vs. provider outages, cleanup, disks, privacy, battery, clipboard, security, keyboard layout. Each one can be tried in an interactive window on the page.',
-    },
-  },
-  {
-    id: 'garden',
-    name: { ru: 'Сад-призрак', en: 'Ghost Garden' },
-    summary: {
-      ru: 'Игра в браузере для одного или двоих. Сажайте деревья и защищайте сад от 25 волн насекомых.',
-      en: 'A browser game for one or two players. Plant trees and defend your garden against 25 waves of insects.',
-    },
-    image: 'assets/img/garden.jpg',
-    icon: 'assets/img/garden-icon.png',
-    tags: ['Tower defense', 'Browser', 'Co-op'],
-    stats: [
-      { value: 25, label: { ru: 'волн', en: 'waves' } },
-      { value: 2, label: { ru: 'игрока в коопе', en: 'co-op players' } },
-    ],
-    links: [{ label: 'go-coop.app', href: 'https://go-coop.app' }],
-    text: {
-      ru: 'Браузерная tower defense: сажаешь деревья, защищаешь Древо жизни от насекомых. 25 волн, погода, кооп на двоих по ссылке.',
-      en: 'A browser tower defense: plant trees and protect the Tree of Life from insects. 25 waves, weather, and two-player co-op via a link.',
     },
   },
 ];
@@ -939,7 +951,8 @@ function renderPetStats(lang) {
 }
 
 function productUrl(link, lang) {
-  return link.internal && lang !== 'en' ? link.href + '?lang=' + lang : link.href;
+  if (link.withLang || (link.internal && lang !== 'en')) return link.href + '?lang=' + lang;
+  return link.href;
 }
 
 function loadIslands(orbit) {
@@ -1021,7 +1034,7 @@ function initCarousel() {
       const name = pick(p.name, lang);
       const item = islands[i];
       item.querySelector('span').textContent = name;
-      item.setAttribute('aria-label', i === active ? name + '. ' + UI[lang]['carousel.details'] : name);
+      item.setAttribute('aria-label', i === active ? name + ' · ' + UI[lang]['carousel.details'] : name);
       item.classList.toggle('is-current', i === active);
       dots[i].setAttribute('aria-label', name);
       dots[i].setAttribute('aria-current', String(i === active));
@@ -1119,9 +1132,10 @@ function renderProducts(lang) {
         ${metrics(p.stats, lang, 'metrics')}
         <ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
         <div class="links">
-          ${p.links.map((l) => (l.internal
-            ? `<a href="${productUrl(l, lang)}">${esc(pick(l.label, lang))} ${icon('arrow')}</a>`
-            : `<a href="${l.href}" target="_blank" rel="noopener">${esc(pick(l.label, lang))} ${icon('arrow')}</a>`)).join('')}
+          ${p.links.map((link) => `
+            <a href="${productUrl(link, lang)}"${link.internal ? '' : ' target="_blank" rel="noopener"'}>
+              ${esc(pick(link.label, lang))} ${icon('arrow')}
+            </a>`).join('')}
         </div>
       </div>
     </article>`).join('');
